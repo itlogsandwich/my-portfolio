@@ -1,11 +1,11 @@
-<script setup lang="ts"></script>
-
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <div class="flex justify-center w-full min-h-full">
+    <Index />
+  </div>
 </template>
+
+<script setup lang="ts">
+import Index from './Index.vue'
+</script>
 
 <style scoped></style>
