@@ -9,6 +9,7 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false, co
   const ps = document.createElement('span');
   const input = document.createElement('input');
   row.className = 'row';
+  out.setAttribute('aria-live', 'polite'); // screen readers hear command output
   ps.className = 'ps';
   Object.assign(input, { autocomplete: 'off', spellcheck: false, autocapitalize: 'off' });
   input.setAttribute('autocorrect', 'off');

@@ -275,8 +275,10 @@ export function createDesktop(root, { content, reduced, coarse, exposure, onLogo
   }
 
   function route(e) {
-    if (!enabled) return;
-    if (api.modal) { api.modal.key(e); return; }
+    // Alt+←/→ is the browser's back/forward and Alt+letters open its menus: an Alt combo we
+    // don't use must still never reach the browser (modal open, lock screen, boot, panic).
+    if (!enabled) { if (isMod(e)) e.preventDefault(); return; }
+    if (api.modal) { if (!api.modal.key(e) && isMod(e)) e.preventDefault(); return; }
     if (isMod(e)) {
       if (e.key === 'Alt' || binding(e)) { e.preventDefault(); e.stopPropagation(); }
       return;

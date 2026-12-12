@@ -186,7 +186,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // The grid joins the DOM only after the first frame is flushed, so focus on the second.
         frames = frames.saturating_add(1);
         if frames == 2 {
-            focus_grid();
+            // Only take focus if our frame has it: a same-origin iframe calling focus() would
+            // otherwise pull it away from whatever window the visitor moved to while we loaded.
+            let has_focus = web_sys::window()
+                .and_then(|w| w.document())
+                .and_then(|d| d.has_focus().ok())
+                .unwrap_or(false);
+            if has_focus {
+                focus_grid();
+            }
             post_to_parent("dnr:ready");
         }
         // The portfolio's wallpaper eye counts finding the secret as a discovery.

@@ -142,3 +142,13 @@ test('a window moved by hand does not pull you back', () => {
   assert.equal(wm.view().active, 3);
   assert.ok(wm.ids().includes(a));
 });
+
+test('monocle tabs list windows on every workspace, so none is unreachable on a phone', () => {
+  wm.setArea({ x: 0, y: 0, w: 800, h: 600 });
+  for (let i = 0; i < 4; i++) wm.open({ kind: 'terminal' }); // the fourth spills to workspace 2
+  wm.setMonocle(true);
+  assert.equal(wm.view().tabs.length, 4);
+  const away = wm.view().tabs.find(t => wm.get(t.id).ws !== wm.view().active);
+  wm.focus(away.id);
+  assert.equal(wm.view().focused, away.id);
+});

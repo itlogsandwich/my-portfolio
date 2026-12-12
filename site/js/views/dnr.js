@@ -8,7 +8,7 @@ const SRC = 'do_not_run/index.html';
 const READY_TIMEOUT_MS = 15000;
 const FORWARD = new Set(['1', '2', '3', 'q', 'p', 'h', 'l', 'Escape']);
 
-export function openDnr(host, { onFrameKey, onReady, onSecret } = {}) {
+export function openDnr(host, { onFrameKey, onReady, onSecret, canFocus = () => true } = {}) {
   let key = () => false;
   let close = () => {};
 
@@ -30,7 +30,7 @@ export function openDnr(host, { onFrameKey, onReady, onSecret } = {}) {
     const view = mountView(host, 'dnr', e => {
       if (FORWARD.has(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); send(e.key); return true; }
       return false;
-    });
+    }, { focus: canFocus() });
     key = view.key;
     close = view.close;
     frame = document.createElement('iframe');
@@ -49,7 +49,7 @@ export function openDnr(host, { onFrameKey, onReady, onSecret } = {}) {
       if (e.data === 'dnr:ready') {
         clearTimeout(timer);
         loading.remove();
-        frame.focus();
+        if (canFocus()) frame.focus();
         onReady?.();
       } else if (e.data === 'dnr:secret') {
         onSecret?.();
@@ -60,7 +60,7 @@ export function openDnr(host, { onFrameKey, onReady, onSecret } = {}) {
     };
     addEventListener('message', onMessage);
     frame.addEventListener('load', () => {
-      frame.focus();
+      if (canFocus()) frame.focus();
       // Same-origin frame: the desktop still sees its mod+… shortcuts.
       if (onFrameKey) frame.contentWindow.addEventListener('keydown', onFrameKey, true);
       if (loading.isConnected) timer = setTimeout(view.close, READY_TIMEOUT_MS);

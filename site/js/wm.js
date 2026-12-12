@@ -134,7 +134,9 @@ export function createWM({ workspaces = 5, gap = 6, minW = 360, minH = 220 } = {
         focused: s.focused,
         windows: order.filter(id => r.has(id)).map(id => ({ ...windows.get(id), rect: r.get(id), focused: id === s.focused })),
         workspaces: spaces.slice(1).map((sp, i) => ({ n: i + 1, active: i + 1 === active, occupied: !!sp.tree })),
-        tabs: order.map(id => ({ id, title: windows.get(id).title, active: id === s.focused })),
+        // Monocle (phones) has no workspace buttons: its tabs must reach windows on every workspace.
+        tabs: (monocle ? spaces.slice(1).flatMap(sp => leaves(sp.tree)) : order)
+          .map(id => ({ id, title: windows.get(id).title, active: id === s.focused })),
       };
     },
   };

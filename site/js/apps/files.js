@@ -151,13 +151,18 @@ export function createFilesApp(host, ctx, { path = '/root/projects' } = {}) {
     focus() { root.focus({ preventScroll: true }); },
     key(e) {
       if (e.ctrlKey || e.metaKey || e.altKey || trash) return false;
+      // Enter on Back, a crumb, repo ↗ or open activates that control; arrows still move the grid.
+      if (e.key === 'Enter' && e.target.closest?.('a, button:not(.item)')) return false;
       const moves = { ArrowLeft: -1, h: -1, ArrowRight: 1, l: 1, ArrowUp: -cols(), k: -cols(), ArrowDown: cols(), j: cols() };
       if (e.key in moves) { m.move(moves[e.key]); update(); }
       else if (e.key === 'Enter') activate();
       else if (e.key === 'Backspace') { m.up(); update(); }
       else return false;
       e.preventDefault();
-      grid.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
+      // roving focus: the selected icon takes focus, so the next Enter opens it
+      const sel = grid.querySelector('.selected');
+      sel?.focus({ preventScroll: true });
+      sel?.scrollIntoView({ block: 'nearest' });
       return true;
     },
     destroy() {},

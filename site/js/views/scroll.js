@@ -4,7 +4,7 @@
  * Mounts a view filling `host`; resolves `closed` after close(). It adds no global listeners:
  * whoever owns the keyboard calls `key(e)` while the view is open.
  */
-export function mountView(host, className, onKey = () => false) {
+export function mountView(host, className, onKey = () => false, { focus = true } = {}) {
   const root = document.createElement('div');
   root.className = `view ${className}`;
   root.tabIndex = -1;
@@ -14,7 +14,7 @@ export function mountView(host, className, onKey = () => false) {
   footer.className = 'footer';
   root.append(body, footer);
   host.append(root);
-  root.focus({ preventScroll: true });
+  if (focus) root.focus({ preventScroll: true });
 
   let done;
   let open = true;

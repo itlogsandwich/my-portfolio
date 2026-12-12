@@ -78,6 +78,7 @@ export function createTerminalApp(host, ctx, { autoLs = false, run = null, close
         term.print([[{ t: 'exec ./DO_NOT_RUN …', c: 'dim' }]]);
         const ran = await inside(() => openDnr(host, {
           onFrameKey: ctx.frameKey,
+          canFocus: () => ctx.isFocused(),
           onReady: () => ctx.discover?.('dnr:run'),
           onSecret: () => ctx.discover?.('dnr:secret'),
         }));
