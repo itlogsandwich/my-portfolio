@@ -31,7 +31,8 @@ async function handleAction(action) {
     case 'clear':
       term.clear();
       break;
-    case 'reboot':
+    case 'close': // until the desktop exists (Task 8), closing the only terminal = log out
+    case 'logout':
       setRooted(false);
       await boot();
       break;

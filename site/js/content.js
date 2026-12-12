@@ -128,10 +128,11 @@ export const FASTFETCH = [
   ['OS', 'Arch Linux x86_64'],
   ['Host', '███-████'],
   ['Kernel', '6.12.4-arch1-1'],
+  ['WM', 'Hyprland'],
   ['Shell', 'bash'],
   ['Languages', 'Rust, TypeScript, PHP, C#, Python'],
   ['Status', 'Barely Surviving'],
-  ['Hint', 'type `help` or click anything'],
+  ['Hint', 'alt+D launcher · click anything'],
 ];
 
 export const BASHRC = [

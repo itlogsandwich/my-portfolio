@@ -6,7 +6,7 @@ import { tokenize, splitChain, classifyRm } from './parse.js';
 
 const COMMANDS = [
   'ls', 'cd', 'pwd', 'cat', 'less', 'vim', 'vi', 'nvim', 'open', 'xdg-open', 'fastfetch', 'help',
-  'clear', 'history', 'echo', 'whoami', 'sudo', 'pacman', 'rm', 'exit', 'logout',
+  'clear', 'history', 'echo', 'whoami', 'sudo', 'pacman', 'rm', 'exit', 'logout', 'reboot',
 ];
 
 const HELP = [
@@ -22,7 +22,8 @@ const HELP = [
   ['history', 'what you typed', 'history'],
   ['echo', 'say something', 'echo hello'],
   ['clear', 'clear the screen', 'clear'],
-  ['exit', 'log out (and back in)', 'exit'],
+  ['exit', 'close this terminal', 'exit'],
+  ['reboot', 'log out and break in again', 'reboot'],
 ];
 
 const plain = t => [{ t }];
@@ -189,7 +190,8 @@ export function createShell(content) {
       case 'pacman':
         return fail('error: failed to synchronize all databases (subject refuses updates)');
       case 'rm': return rm(argv);
-      case 'exit': case 'logout': return ok([], { type: 'reboot' });
+      case 'exit': return ok([], { type: 'close' });
+      case 'logout': case 'reboot': return ok([], { type: 'logout' });
       case 'DO_NOT_RUN': return ok([], { type: 'dnr' });
       case 'bash': case 'sh':
         return args[0] ? runPath(args[0]) : ok([plain('already running. obviously.')]);

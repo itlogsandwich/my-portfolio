@@ -26,8 +26,8 @@ export default async function ({ base, launch, KEY, ok, shotDir }) {
     ok(await b.eval(`!!document.querySelector('.boot') && document.querySelector('.boot').textContent.includes('cached exploit')`), 'boot: returning visitor gets the cached exploit line');
     ok(await b.until(SETTLED), 'boot: returning visitor reaches the shell');
     await run(b, 'cd projects');
-    await run(b, 'exit'); // Task 6: becomes 'reboot'
-    ok(await b.until(`!!document.querySelector('.plymouth')`, 3000), 'boot: exit replays the full break-in');
+    await run(b, 'reboot');
+    ok(await b.until(`!!document.querySelector('.plymouth')`, 3000), 'boot: reboot replays the full break-in');
 
     // mouse only: a tap on the empty field adds a dot, a tap elsewhere adds one, a tap on a filled field submits
     await b.click(`document.querySelector('.field')`);

@@ -79,9 +79,11 @@ test('jokes and misc', () => {
   assert.deepEqual(text(sh.exec('echo a  "b c"')), ['a b c']);
   assert.deepEqual(text(sh.exec('foo')), ['bash: foo: command not found']);
   assert.equal(sh.exec('clear').action.type, 'clear');
-  assert.equal(sh.exec('exit').action.type, 'reboot');
-  assert.equal(sh.exec('logout').action.type, 'reboot');
+  assert.equal(sh.exec('exit').action.type, 'close');
+  assert.equal(sh.exec('logout').action.type, 'logout');
+  assert.equal(sh.exec('reboot').action.type, 'logout');
   assert.ok(text(sh.exec('fastfetch')).some(l => l.includes('Arch Linux')));
+  assert.ok(text(sh.exec('fastfetch')).some(l => l.includes('WM: Hyprland')));
 });
 
 test('banner: status glitches in red', () => {
@@ -107,6 +109,7 @@ test('history', () => {
 
 test('complete', () => {
   assert.deepEqual(sh.complete('ca'), { line: 'cat ', options: [] });
+  assert.deepEqual(sh.complete('reb'), { line: 'reboot ', options: [] });
   assert.deepEqual(sh.complete('cat ab'), { line: 'cat about.txt ', options: [] });
   assert.deepEqual(sh.complete('cd pro'), { line: 'cd projects/', options: [] });
   assert.deepEqual(sh.complete('open projects/st'), { line: 'open projects/stride-hub/', options: [] });
