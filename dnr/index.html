@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DO_NOT_RUN</title>
+  <link data-trunk rel="rust" data-bin="do-not-run" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #050505; color: #c9c9c9; overflow: hidden; }
+    /* The dossier needs 64 columns; shrink the font on narrow screens instead of "TOO SMALL". */
+    body {
+      font-family: "JetBrains Mono", "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: min(16px, 2.3vw);
+    }
+    #grid:focus { outline: none; }
+    /* ratzilla renders each row as a <pre>: drop UA margins and the monospace font-size quirk. */
+    #grid pre { margin: 0; font: inherit; }
+  </style>
+</head>
+<body>
+  <script>
+    // Browsers round each cell to device pixels, so the grid can come out a few px wider
+    // than measured: scale it down to fit instead of clipping the right border.
+    new MutationObserver(() => {
+      const grid = document.getElementById('grid');
+      if (!grid || grid.dataset.fit) return;
+      grid.dataset.fit = '1';
+      grid.style.transformOrigin = '0 0';
+      const fit = () => {
+        grid.style.transform = '';
+        const s = Math.min(1, innerWidth / grid.scrollWidth, innerHeight / grid.scrollHeight);
+        grid.style.transform = s < 1 ? `scale(${s})` : '';
+      };
+      new ResizeObserver(fit).observe(grid);
+      addEventListener('resize', fit);
+    }).observe(document.body, { childList: true });
+  </script>
+</body>
+</html>
