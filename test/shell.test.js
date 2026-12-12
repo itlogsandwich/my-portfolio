@@ -72,7 +72,8 @@ test('rm', () => {
 });
 
 test('jokes and misc', () => {
-  assert.deepEqual(text(sh.exec('sudo rm -rf /')), ['you are already root. that should worry you.']);
+  assert.deepEqual(text(sh.exec('sudo')), ['you are already root. that should worry you.']);
+  assert.deepEqual(text(sh.exec('sudo pwd')), ['you are already root. that should worry you.', '/root']);
   assert.ok(text(sh.exec('pacman -Syu'))[0].startsWith('error:'));
   assert.deepEqual(text(sh.exec('whoami')), ['root', '...for now.']);
   assert.deepEqual(text(sh.exec('echo a  "b c"')), ['a b c']);
@@ -111,4 +112,18 @@ test('complete', () => {
   assert.deepEqual(sh.complete('open projects/st'), { line: 'open projects/stride-hub/', options: [] });
   const r = sh.complete('c');
   assert.equal(r.line, 'c'); assert.ok(['cat', 'cd', 'clear'].every(o => r.options.includes(o)));
+});
+
+test('sudo still runs the command: the classic easter egg phrasing works', () => {
+  const r = sh.exec('sudo rm -rf / --no-preserve-root');
+  assert.deepEqual(text(r), ['you are already root. that should worry you.']);
+  assert.equal(r.action?.type, 'rmrf');
+});
+
+test('URLs inside any file are clickable', () => {
+  const segs = sh.exec('cat contact.txt').lines.flat();
+  const link = segs.find(s => s.href);
+  assert.equal(link?.href, 'https://github.com/itlogsandwich');
+  assert.equal(link.t, 'https://github.com/itlogsandwich');
+  assert.deepEqual(text(sh.exec('cat contact.txt')), content.CONTACT);
 });

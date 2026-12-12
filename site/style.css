@@ -184,3 +184,14 @@ a:hover, a:focus-visible { color: var(--red); }
 /* rm -rf / */
 .rmrf { z-index: 20; }
 .rmrf .restored { color: var(--fg); padding: 0 16px; text-align: center; letter-spacing: 0.03em; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dnr .body { position: relative; }
+.dnr .loading { position: absolute; left: 14px; top: 12px; }

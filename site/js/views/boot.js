@@ -102,13 +102,17 @@ function unlock(root, reduced) {
       if (e.key === 'Enter') { e.preventDefault(); submit(); }
       else if (e.key === 'Backspace' && !sink.value) { dots = Math.max(0, dots - 1); draw(); }
     });
+    const addDot = () => { dots++; draw(); resetIdle(); };
+    // A tap is a keystroke too (mouse-only and phone visitors); a tap on a filled field submits.
     field.addEventListener('click', () => {
       if (dots > 0) submit();
-      else sink.focus({ preventScroll: true });
+      else addDot();
+      sink.focus({ preventScroll: true });
     });
-    // Clicking anywhere else, or focus drifting away, must not strand the keyboard.
     root.addEventListener('pointerdown', e => {
-      if (e.target !== sink) setTimeout(() => sink.focus({ preventScroll: true }));
+      if (sink.disabled || e.target.closest('.field')) return;
+      addDot();
+      setTimeout(() => sink.focus({ preventScroll: true }));
     });
     const refocus = () => { if (!sink.disabled && document.activeElement !== sink) sink.focus({ preventScroll: true }); };
     document.addEventListener('keydown', refocus, true);

@@ -4,7 +4,8 @@
 import { mountView, button } from './scroll.js';
 
 const SRC = 'do_not_run/index.html';
-const READY_TIMEOUT_MS = 8000;
+// Counted from the iframe's load event, so a slow wasm download isn't mistaken for a failure.
+const READY_TIMEOUT_MS = 15000;
 const FORWARD = new Set(['1', '2', '3', 'q', 'p', 'h', 'l', 'Escape']);
 
 export async function openDnr() {
@@ -27,7 +28,10 @@ export async function openDnr() {
   });
   frame = document.createElement('iframe');
   Object.assign(frame, { src: SRC, title: 'DO_NOT_RUN' });
-  view.body.append(frame);
+  const loading = document.createElement('div');
+  loading.className = 'loading dim';
+  loading.textContent = 'loading DO_NOT_RUN …';
+  view.body.append(frame, loading);
   for (const key of ['1', '2', '3']) view.footer.append(button(`[${key}]`, () => send(key)));
   view.footer.append(button('[q] quit', () => send('q')));
 
@@ -37,6 +41,7 @@ export async function openDnr() {
     if (e.source !== frame.contentWindow) return;
     if (e.data === 'dnr:ready') {
       clearTimeout(timer);
+      loading.remove();
       frame.focus();
     } else if (e.data === 'dnr:exit') {
       result = true;
@@ -44,8 +49,10 @@ export async function openDnr() {
     }
   };
   addEventListener('message', onMessage);
-  frame.addEventListener('load', () => frame.focus());
-  timer = setTimeout(view.close, READY_TIMEOUT_MS);
+  frame.addEventListener('load', () => {
+    frame.focus();
+    if (loading.isConnected) timer = setTimeout(view.close, READY_TIMEOUT_MS);
+  });
 
   await view.closed;
   clearTimeout(timer);

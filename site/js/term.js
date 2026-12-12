@@ -16,6 +16,8 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false }) 
   row.append(ps, input);
   el.replaceChildren(out, row);
 
+  // Touch screens: only a direct tap on the terminal opens the keyboard, never a command finishing.
+  const coarse = matchMedia('(pointer: coarse)').matches;
   const rng = new Rng(Date.now());
   const glitchers = new Set();
   let busy = 0; // >0 while a command runs; user input is ignored meanwhile
@@ -46,11 +48,19 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false }) 
     } else {
       node = document.createElement('span');
     }
-    node.textContent = s.t;
     node.className = [s.cmd ? 'seg' : '', s.c ?? ''].join(' ').trim();
     if (s.fx === 'glitch') {
-      node.dataset.text = s.t;
-      glitchers.add(node);
+      // Screen readers get the static text; the flickering copy is hidden from them.
+      const noise = document.createElement('span');
+      noise.setAttribute('aria-hidden', 'true');
+      noise.dataset.text = noise.textContent = s.t;
+      const said = document.createElement('span');
+      said.className = 'sr-only';
+      said.textContent = s.t;
+      node.append(noise, said);
+      glitchers.add(noise);
+    } else {
+      node.textContent = s.t;
     }
     return node;
   }
@@ -99,7 +109,7 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false }) 
       busy--;
     }
     await submit(cmd);
-    if (enabled) focus();
+    if (enabled && !coarse) focus();
   }
 
   function focus() {
@@ -137,8 +147,17 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false }) 
 
   // Tapping the terminal opens the keyboard; keep text selection and links working.
   el.addEventListener('click', e => {
-    if (!enabled || e.target.closest('a, button') || window.getSelection().toString()) return;
+    if (!enabled || window.getSelection().toString()) return;
+    // After a link opens its tab, Enter/arrows/Tab must reach the prompt, not the link.
+    if (e.target.closest('a')) { if (!coarse) setTimeout(focus); return; }
+    if (e.target.closest('button')) return;
     focus();
+  });
+
+  // Phones: keep the prompt above the on-screen keyboard (iOS ignores interactive-widget).
+  window.visualViewport?.addEventListener('resize', () => {
+    el.style.height = Math.round(visualViewport.height) + 'px';
+    scrollDown();
   });
 
   // Focus wandered off (clicked text, came back from a new tab): typing still reaches the prompt.
@@ -163,7 +182,7 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false }) 
       enabled = on;
       row.hidden = !on;
       input.disabled = !on;
-      if (on) focus();
+      if (on && !coarse) focus();
     },
   };
 }

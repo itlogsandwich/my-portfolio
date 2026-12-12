@@ -26,6 +26,8 @@ const HELP = [
 ];
 
 const plain = t => [{ t }];
+// A text line with any http(s) URLs turned into links.
+const linked = t => t.split(/(https?:\/\/\S+)/).filter(Boolean).map(p => (/^https?:\/\//.test(p) ? { t: p, href: p } : { t: p }));
 const red = t => [{ t, c: 'red' }];
 const ok = (lines = [], action) => ({ lines, action, ok: true });
 const fail = (...msgs) => ({ lines: msgs.map(red), ok: false });
@@ -93,7 +95,7 @@ export function createShell(content) {
       if (node.kind === 'exec') lines.push([{ t: '████████ [BINARY DATA EXPUNGED] ████████', c: 'red' }]);
       else if (node.link) {
         lines.push(...node.lines.map(l => (l.startsWith('http') ? [{ t: l, href: l }] : red(l))));
-      } else lines.push(...node.lines.map(plain));
+      } else lines.push(...node.lines.map(l => (l ? linked(l) : plain(l))));
     }
     return ok(lines);
   }
@@ -178,7 +180,12 @@ export function createShell(content) {
         return ok(sh.history.map((h, i) => plain(`${String(i + 1).padStart(5)}  ${h}`)));
       case 'echo': return ok([plain(args.join(' '))]);
       case 'whoami': return ok([plain('root'), [{ t: '...for now.', c: 'dim' }]]);
-      case 'sudo': return ok([plain('you are already root. that should worry you.')]);
+      case 'sudo': {
+        const joke = plain('you are already root. that should worry you.');
+        if (!args.length) return ok([joke]);
+        const r = run(args);
+        return { ...r, lines: [joke, ...r.lines] };
+      }
       case 'pacman':
         return fail('error: failed to synchronize all databases (subject refuses updates)');
       case 'rm': return rm(argv);
