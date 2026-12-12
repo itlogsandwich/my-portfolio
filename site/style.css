@@ -1,0 +1,80 @@
+:root {
+  --bg: #050505;
+  --fg: #c9c9c9;
+  --dim: #6b6b6b;
+  --red: #e0262b;
+  --blue: #5c8cff;
+  --green: #4fd16a;
+  --violet: #c678dd;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font: 15px/1.45 "JetBrains Mono", "Cascadia Mono", "Cascadia Code", "SF Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+}
+
+::selection { background: var(--red); color: #000; }
+
+#term {
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 12px 14px 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line { min-height: 1.45em; }
+
+.row { display: flex; }
+.row[hidden] { display: none; }
+.row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 1ch;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  caret-color: var(--red);
+}
+
+.ps { color: var(--red); font-weight: bold; }
+.dir { color: var(--blue); font-weight: bold; }
+.exec { color: var(--green); font-weight: bold; }
+.image { color: var(--violet); }
+.red { color: var(--red); }
+.bold { font-weight: bold; }
+.dim { color: var(--dim); }
+
+/* :where() keeps specificity at zero so .dir/.exec colours still apply. */
+:where(button.seg) {
+  all: unset;
+  cursor: pointer;
+  white-space: pre-wrap;
+}
+button.seg:hover,
+button.seg:focus-visible { text-decoration: underline; }
+button.seg:focus-visible { outline: 1px dashed var(--red); outline-offset: 1px; }
+
+a { color: inherit; text-decoration: underline; }
+a:hover, a:focus-visible { color: var(--red); }
+
+.noscript { padding: 16px; white-space: normal; max-width: 70ch; }
+
+/* Phones: the art column would wrap into noise; keep only the info column. */
+@media (max-width: 640px) {
+  body { font-size: 13px; }
+  .art { display: none; }
+}

@@ -152,7 +152,7 @@ export function createShell(content) {
     ];
     const rows = Math.max(art.length, info.length);
     return Array.from({ length: rows }, (_, i) => [
-      { t: (art[i] ?? '').padEnd(width), c: 'dim' },
+      { t: (art[i] ?? '').padEnd(width), c: 'dim art' },
       ...(info[i] ?? []),
     ]);
   }
