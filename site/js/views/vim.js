@@ -95,5 +95,5 @@ export function openVim(host, name, lines) {
     scrollKeys(e);
   }
 
-  return { key: view.key, closed: view.closed };
+  return { key: view.key, closed: view.closed, close: view.close };
 }

@@ -10,6 +10,7 @@ const FORWARD = new Set(['1', '2', '3', 'q', 'p', 'h', 'l', 'Escape']);
 
 export function openDnr(host, { onFrameKey } = {}) {
   let key = () => false;
+  let close = () => {};
 
   const closed = (async () => {
     try {
@@ -31,6 +32,7 @@ export function openDnr(host, { onFrameKey } = {}) {
       return false;
     });
     key = view.key;
+    close = view.close;
     frame = document.createElement('iframe');
     Object.assign(frame, { src: SRC, title: 'DO_NOT_RUN' });
     const loading = document.createElement('div');
@@ -67,5 +69,5 @@ export function openDnr(host, { onFrameKey } = {}) {
     return result;
   })();
 
-  return { key: e => key(e), closed };
+  return { key: e => key(e), closed, close: () => close() };
 }

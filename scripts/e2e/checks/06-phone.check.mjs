@@ -28,7 +28,7 @@ export default async function ({ base, launch, KEY, ok, shotDir }) {
       await b.until(`!document.querySelector('.view')`, 2000);
     }
     ok(seen === 7 && Date.now() - t0 < 30000, `phone: all 7 projects by tapping in ${Date.now() - t0} ms`);
-    await b.click(`document.querySelector('#term .line')`);
+    await b.click(`document.querySelector('.win.focused .term .line')`);
     ok(await b.eval(`document.activeElement === document.querySelector('.row input')`), 'phone: tapping the terminal focuses the prompt');
     await b.shot(`${shotDir}/06-phone.png`);
     ok(b.consoleErrors().length === 0, 'phone: no console errors ' + JSON.stringify(b.consoleErrors()));

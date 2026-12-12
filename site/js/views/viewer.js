@@ -66,5 +66,5 @@ export function openViewer(host, project, { reduced }) {
   };
   tick();
 
-  return { key: view.key, closed: view.closed };
+  return { key: view.key, closed: view.closed, close: view.close };
 }

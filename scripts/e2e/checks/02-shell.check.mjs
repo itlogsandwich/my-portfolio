@@ -36,8 +36,8 @@ export default async function (ctx) {
 
     // link click, then arrow keys still reach the prompt
     await run(b, 'cat ~/contact.txt');
-    await b.eval(`(() => { window.open = () => null; document.querySelectorAll('#term a').forEach(a => a.addEventListener('click', e => e.preventDefault())); })()`);
-    await b.click(`[...document.querySelectorAll('#term a')].at(-1)`);
+    await b.eval(`(() => { window.open = () => null; document.querySelectorAll('.win.focused .term a').forEach(a => a.addEventListener('click', e => e.preventDefault())); })()`);
+    await b.click(`[...document.querySelectorAll('.win.focused .term a')].at(-1)`);
     await b.sleep(150);
     await b.keys([KEY.Up]);
     ok(await b.eval(`${INPUT}.value`) === 'cat ~/contact.txt', 'shell: ↑ after clicking a link walks history');

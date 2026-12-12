@@ -22,5 +22,5 @@ export function openLess(host, name, lines) {
   footer.append(status, button('[q] back', () => view.close()));
   update();
 
-  return { key: view.key, closed: view.closed };
+  return { key: view.key, closed: view.closed, close: view.close };
 }

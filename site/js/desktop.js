@@ -1,0 +1,233 @@
+// The Hyprland-style desktop: Waybar, tiled windows, workspaces and the one keyboard router.
+// Window state lives in wm.js; this module only draws it and wires input to it.
+
+import { createWM } from './wm.js';
+import { glitch, Rng } from './effects.js';
+import { createTerminalApp } from './apps/terminal.js';
+import { createViewerApp } from './apps/viewer.js';
+
+const APPS = { terminal: createTerminalApp, viewer: createViewerApp };
+const TOP = 48; // bar: 6 px margin + 30 px + 12 px gap
+const EDGE = 12;
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const button = (cls, text, onClick, label) => {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  if (label) b.setAttribute('aria-label', label);
+  b.addEventListener('click', onClick);
+  return b;
+};
+/** mod = Alt alone (Ctrl+Alt is AltGr on Windows keyboards: leave it to typing). */
+export const isMod = e => e.altKey && !e.ctrlKey && !e.metaKey;
+
+export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf, extraApps = {} }) {
+  const apps = { ...APPS, ...extraApps };
+  const wm = createWM();
+  const open = new Map(); // id → { app, frame, title }
+  let enabled = false;
+  let lastFocused = null;
+
+  // ---------- DOM ----------
+  root.replaceChildren();
+  root.classList.add('desktop');
+  root.classList.toggle('reduced', reduced);
+  const wallpaper = el('div', 'wallpaper');
+  wallpaper.setAttribute('aria-hidden', 'true');
+  const layer = el('div', 'windows');
+
+  const bar = el('nav', 'bar');
+  bar.setAttribute('aria-label', 'Waybar');
+  const left = el('div', 'bar-left');
+  const launcherBtn = button('launcher-btn', '▐█▌', () => api.onLauncher?.(), 'Launcher');
+  const wsButtons = [1, 2, 3, 4, 5].map(n => button('ws', String(n), () => { wm.switchTo(n); render(); }, `Workspace ${n}`));
+  left.append(launcherBtn, ...wsButtons);
+  const centre = el('div', 'bar-title');
+  const right = el('div', 'bar-right');
+  const status = content.FASTFETCH.find(([k]) => k === 'Status')?.[1] ?? '';
+  const battery = el('span', 'battery');
+  const batteryNoise = el('span', 'red', status);
+  batteryNoise.setAttribute('aria-hidden', 'true');
+  const batterySaid = el('span', 'sr-only', status);
+  battery.append('▮▮▯ ', batteryNoise, batterySaid);
+  const power = button('power-btn', '⏻', () => api.onPower?.(power), 'Power');
+  const clock = el('span', 'clock');
+  right.append(el('span', null, '⌁ ███'), battery, power, clock);
+  bar.append(left, centre, right);
+
+  const hint = el('div', 'empty-hint');
+  const hintButtons = el('div');
+  hint.append(hintButtons);
+
+  root.append(wallpaper, layer, hint, bar);
+
+  const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
+  tick();
+  setInterval(tick, 30000);
+  if (!reduced) {
+    const rng = new Rng(Date.now());
+    setInterval(() => {
+      const text = batterySaid.textContent;
+      batteryNoise.textContent = rng.chance(0.05) ? glitch(text, 0.4, rng) : text;
+    }, 33);
+  }
+
+  // ---------- windows ----------
+  const area = () => ({ x: EDGE, y: TOP, w: root.clientWidth - 2 * EDGE, h: root.clientHeight - TOP - EDGE });
+
+  function openWindow(kind, opts = {}) {
+    if (!enabled) return null;
+    const id = wm.open({ kind, title: kind });
+    const frame = el('section', 'win');
+    frame.setAttribute('role', 'region');
+    const titleBar = el('div', 'win-title');
+    const title = el('span', 't');
+    const body = el('div', 'win-body');
+    titleBar.append(title, button('win-close', '×', () => closeWindow(id), 'Close window'));
+    titleBar.addEventListener('dblclick', () => { wm.focus(id); wm.toggleFullscreen(); render(); });
+    frame.append(titleBar, body);
+    frame.addEventListener('pointerdown', () => {
+      if (wm.view().focused !== id) { wm.focus(id); render(); }
+    });
+    layer.append(frame);
+    const ctx = {
+      content, reduced, coarse,
+      open: openWindow,
+      close: () => closeWindow(id),
+      setTitle: t => { wm.setTitle(id, t); render(); },
+      isFocused: () => wm.view().focused === id,
+      logout: () => onLogout(),
+      rmrf: opts2 => onRmrf(opts2),
+      frameKey,
+    };
+    const entry = { frame, title, app: null };
+    open.set(id, entry);
+    render(); // lay the frame out before the app measures anything
+    entry.app = apps[kind](body, ctx, opts);
+    wm.setTitle(id, entry.app.title ?? kind);
+    lastFocused = null; // make render() hand focus to the new window
+    render();
+    return id;
+  }
+
+  function closeWindow(id) {
+    const entry = open.get(id);
+    if (!entry) return;
+    open.delete(id);
+    wm.close(id);
+    entry.app?.destroy();
+    entry.frame.remove();
+    render();
+  }
+
+  function render() {
+    wm.setArea(area());
+    const v = wm.view();
+    const shown = new Map(v.windows.map(w => [w.id, w]));
+    for (const [id, { frame, title }] of open) {
+      const w = shown.get(id);
+      frame.hidden = !w;
+      if (!w) { frame.classList.remove('focused'); continue; }
+      Object.assign(frame.style, { left: `${w.rect.x}px`, top: `${w.rect.y}px`, width: `${w.rect.w}px`, height: `${w.rect.h}px` });
+      frame.classList.toggle('focused', w.focused);
+      frame.setAttribute('aria-label', w.title);
+      title.textContent = w.title;
+    }
+    v.workspaces.forEach((ws, i) => {
+      wsButtons[i].classList.toggle('occupied', ws.occupied);
+      wsButtons[i].setAttribute('aria-current', String(ws.active));
+    });
+    centre.textContent = v.windows.find(w => w.focused)?.title ?? '';
+    hint.hidden = !enabled || v.windows.length > 0;
+    if (v.focused !== lastFocused) {
+      lastFocused = v.focused;
+      open.get(v.focused)?.app?.focus();
+    }
+  }
+
+  function setHints(list) {
+    hintButtons.replaceChildren(...list.map(([label, fn]) => button('hint-btn', label, fn)));
+  }
+  setHints([['alt+Enter terminal', () => openWindow('terminal')]]);
+
+  // ---------- keyboard ----------
+  const focusedId = () => wm.view().focused;
+
+  /** mod+… bindings. Returns true when the key was a binding. */
+  function binding(e) {
+    const digit = /^Digit([1-5])$/.exec(e.code);
+    if (digit) {
+      const n = Number(digit[1]);
+      if (e.shiftKey) { if (focusedId()) wm.moveTo(focusedId(), n); } else wm.switchTo(n);
+      render();
+      return true;
+    }
+    const dirs = { KeyH: 'left', ArrowLeft: 'left', KeyL: 'right', ArrowRight: 'right', KeyK: 'up', ArrowUp: 'up', KeyJ: 'down', ArrowDown: 'down' };
+    if (dirs[e.code]) { wm.focusDir(dirs[e.code]); render(); return true; }
+    const action = api.bindings[e.code] ?? (e.key === 'Enter' ? api.bindings.Enter : undefined); // NumpadEnter too
+    if (action) { action(); return true; }
+    return false;
+  }
+
+  function route(e) {
+    if (!enabled) return;
+    if (api.modal) { api.modal.key(e); return; }
+    if (isMod(e)) {
+      if (e.key === 'Alt' || binding(e)) { e.preventDefault(); e.stopPropagation(); }
+      return;
+    }
+    open.get(focusedId())?.app?.key(e);
+  }
+
+  /** Keys typed inside DO_NOT_RUN's iframe: only the desktop's mod+… bindings matter. */
+  function frameKey(e) {
+    if (enabled && isMod(e) && binding(e)) { e.preventDefault(); e.stopPropagation(); }
+  }
+
+  document.addEventListener('keydown', route, true);
+  addEventListener('resize', () => render());
+
+  const api = {
+    wm,
+    open: openWindow,
+    close: closeWindow,
+    render,
+    setHints,
+    modal: null, // a launcher or menu that takes every key while open
+    onLauncher: null,
+    onPower: null,
+    bindings: {
+      Enter: () => openWindow('terminal'),
+      KeyQ: () => { if (focusedId()) closeWindow(focusedId()); },
+      KeyF: () => { wm.toggleFullscreen(); render(); },
+    },
+    focusedApp: () => open.get(focusedId())?.app,
+    windowFrames: () => [...open.values()].map(o => o.frame),
+    bar,
+    root,
+    start({ landing = true } = {}) {
+      enabled = true;
+      root.hidden = false;
+      render();
+      if (landing) api.landing();
+    },
+    landing() {
+      openWindow('terminal', { autoLs: true });
+    },
+    teardown() {
+      for (const id of [...open.keys()]) closeWindow(id);
+      enabled = false;
+      wm.switchTo(1);
+      render();
+    },
+    /** Stop taking input (the panic and the boot run over the desktop). */
+    freeze() { enabled = false; },
+    get enabled() { return enabled; },
+  };
+  return api;
+}

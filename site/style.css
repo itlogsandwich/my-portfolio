@@ -26,7 +26,8 @@ body {
 ::selection { background: var(--red); color: #000; }
 
 .term {
-  height: 100dvh;
+  height: 100%;
+  box-sizing: border-box;
   overflow-y: auto;
   padding: 12px 14px 24px;
   white-space: pre-wrap;
@@ -195,3 +196,90 @@ a:hover, a:focus-visible { color: var(--red); }
 .dnr .body { position: relative; }
 .dnr .loading { position: absolute; left: 14px; top: 12px; }
 .viewer img.logo { width: 10em; border: 0; border-radius: 22%; }
+
+/* ---------- Desktop (Hyprland-style) ---------- */
+.desktop {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #070708;
+}
+.desktop[hidden] { display: none; }
+.wallpaper { position: absolute; inset: 0; pointer-events: none; }
+.windows { position: absolute; inset: 0; }
+
+.bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 6px;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 8px;
+  background: rgba(12, 12, 14, 0.92);
+  border: 1px solid #232326;
+  font-size: 12px;
+  z-index: 3;
+}
+:where(.bar button) { all: unset; cursor: pointer; } /* :where keeps .ws/.launcher-btn styles winning */
+.bar button:focus-visible { outline: 1px dashed var(--red); outline-offset: 2px; }
+.bar-left { display: flex; align-items: center; gap: 4px; }
+.launcher-btn { padding: 0 8px; color: var(--red); font-weight: bold; }
+.ws { width: 22px; text-align: center; border-radius: 4px; color: #3f3f46; }
+.ws.occupied { color: #9a9aa2; }
+.ws[aria-current="true"] { background: var(--red); color: #0a0a0a; font-weight: bold; }
+.bar-title { flex: 1; min-width: 0; text-align: center; color: #9a9aa2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-right { display: flex; align-items: center; gap: 18px; color: #9a9aa2; white-space: nowrap; }
+.clock { color: var(--fg); font-weight: bold; }
+
+.win {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #2e2e33;
+  border-radius: 8px;
+  background: rgba(5, 5, 6, 0.96);
+  overflow: hidden;
+  transition: left 0.16s, top 0.16s, width 0.16s, height 0.16s;
+}
+.desktop.reduced .win { transition: none; }
+.win[hidden] { display: none; }
+.win.focused { border-color: var(--red); box-shadow: 0 0 30px rgba(224, 38, 43, 0.12); }
+.win-title {
+  flex: none;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 0 10px;
+  font-size: 11px;
+  color: #6b6b72;
+  border-bottom: 1px solid #18181b;
+  user-select: none;
+}
+.win.focused .win-title { color: #9a9aa2; }
+.win-title .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.win-close { all: unset; cursor: pointer; padding: 0 6px; font-size: 14px; line-height: 1; }
+.win-close:hover, .win-close:focus-visible { color: var(--red); }
+.win-body { position: relative; flex: 1; min-height: 0; }
+
+.empty-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 60px;
+  display: flex;
+  justify-content: center;
+  font-size: 12px;
+}
+.empty-hint[hidden] { display: none; }
+.empty-hint > div { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.hint-btn { all: unset; cursor: pointer; color: #6b6b72; }
+.hint-btn:hover, .hint-btn:focus-visible { color: var(--red); text-decoration: underline; }

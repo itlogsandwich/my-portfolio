@@ -1,13 +1,14 @@
 // Shared selectors and steps for the checks. When the UI's structure changes, change it here.
 import { KEY } from './drive.mjs';
 
-export const INPUT = `document.querySelector('.row input')`;
-export const LINES = `[...document.querySelectorAll('#term .line')].map(l => l.textContent)`;
+export const INPUT = `document.querySelector('.win.focused .row input')`;
+export const LINES = `[...document.querySelectorAll('.win.focused .term .line')].map(l => l.textContent)`;
 /** The prompt is visible, focused and empty. */
-export const READY = `!document.querySelector('.boot') && !document.querySelector('.row').hidden && document.activeElement === ${INPUT} && !${INPUT}.value`;
+export const READY = `!document.querySelector('.boot') && !!${INPUT} && !${INPUT}.closest('.row').hidden && document.activeElement === ${INPUT} && !${INPUT}.value`;
 /** READY, and the automatic `ls` has finished. */
 export const SETTLED = `${READY} && [...document.querySelectorAll('button.seg')].some(e => e.textContent === 'DO_NOT_RUN*')`;
-export const seg = text => `[...document.querySelectorAll('button.seg')].filter(e => e.textContent === ${JSON.stringify(text)}).at(-1)`;
+export const seg = text => `[...document.querySelectorAll('.win.focused button.seg')].filter(e => e.textContent === ${JSON.stringify(text)}).at(-1)`;
+export const WINS = `[...document.querySelectorAll('.win:not([hidden])')]`;
 
 /** A browser that has already broken in once: lands straight in the shell. */
 export async function rooted(ctx, opts) {

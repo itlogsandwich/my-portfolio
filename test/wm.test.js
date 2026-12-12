@@ -122,3 +122,23 @@ test('invariant: random ops never overlap, overflow or lose focus', () => {
     else assert.equal(v.focused, null);
   }
 });
+
+test('closing a window that spilled to an empty workspace goes back where it came from', () => {
+  wm.setArea({ x: 0, y: 0, w: 800, h: 600 });
+  const ids = [0, 1, 2].map(() => wm.open({ kind: 'terminal' }));
+  const spilled = wm.open({ kind: 'viewer' });
+  assert.equal(wm.view().active, 2);
+  wm.close(spilled);
+  assert.equal(wm.view().active, 1);
+  assert.equal(wm.view().focused, ids[2]);
+});
+
+test('a window moved by hand does not pull you back', () => {
+  const a = wm.open({ kind: 'terminal' });
+  const b = wm.open({ kind: 'files' });
+  wm.moveTo(b, 3);
+  wm.switchTo(3);
+  wm.close(b);
+  assert.equal(wm.view().active, 3);
+  assert.ok(wm.ids().includes(a));
+});

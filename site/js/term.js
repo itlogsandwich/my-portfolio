@@ -25,8 +25,9 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false, co
   let enabled = true;
   let hIndex = history.length;
 
+  let timer = null;
   if (!reduced) {
-    setInterval(() => {
+    timer = setInterval(() => {
       for (const span of glitchers) {
         if (!span.isConnected) { glitchers.delete(span); continue; }
         span.textContent = rng.chance(0.05) ? glitch(span.dataset.text, 0.4, rng) : span.dataset.text;
@@ -175,11 +176,15 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false, co
     setPrompt(text) {
       ps.textContent = text;
     },
-    setEnabled(on) {
+    /** `focus: false` re-enables without taking focus (its window isn't the focused one). */
+    setEnabled(on, { focus: take = true } = {}) {
       enabled = on;
       row.hidden = !on;
       input.disabled = !on;
-      if (on && !coarse) focus();
+      if (on && take && !coarse) focus();
+    },
+    destroy() {
+      clearInterval(timer);
     },
   };
 }

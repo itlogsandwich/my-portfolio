@@ -56,14 +56,17 @@ export function createWM({ workspaces = 5, gap = 6, minW = 360, minH = 220 } = {
         }
       }
       attach(id, n);
+      if (n !== active) windows.get(id).from = active; // spilled: closing it should bring you back
       active = n;
       return id;
     },
 
     close(id) {
-      if (!windows.has(id)) return;
+      const w = windows.get(id);
+      if (!w) return;
       detach(id);
       windows.delete(id);
+      if (w.from && w.ws === active && !spaces[active].tree) active = w.from;
     },
 
     focus(id) {
@@ -105,6 +108,7 @@ export function createWM({ workspaces = 5, gap = 6, minW = 360, minH = 220 } = {
       if (!w || n < 1 || n > workspaces || w.ws === n) return;
       detach(id);
       attach(id, n);
+      delete windows.get(id).from;
     },
 
     toggleFullscreen() {
