@@ -3,6 +3,9 @@ import { createShell } from './shell.js';
 import { createTerm } from './term.js';
 import { runBoot } from './views/boot.js';
 import { HOME } from './fs.js';
+import { openViewer } from './views/viewer.js';
+import { openLess } from './views/less.js';
+import { openVim } from './views/vim.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = document.getElementById('term');
@@ -30,8 +33,27 @@ async function handleAction(action) {
       setRooted(false);
       await boot();
       break;
+    case 'viewer':
+      await inView(() => openViewer(action.project, { reduced }));
+      break;
+    case 'less':
+      await inView(() => openLess(action.name, action.lines));
+      break;
+    case 'vim':
+      await inView(() => openVim(action.name, action.lines));
+      break;
     default:
       console.log('TODO', action);
+  }
+}
+
+// Full-screen views own the keyboard; the prompt comes back when they close.
+async function inView(open) {
+  term.setEnabled(false);
+  try {
+    await open();
+  } finally {
+    term.setEnabled(true);
   }
 }
 
