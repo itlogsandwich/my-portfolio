@@ -17,6 +17,7 @@ export function createTerminalApp(host, ctx, { autoLs = false, run = null, close
   const shell = createShell(ctx.content);
   const el = document.createElement('div');
   el.className = 'term';
+  el.tabIndex = -1;
   host.append(el);
   let sub = null; // the program running inside (less, vim, DO_NOT_RUN): it gets the keys
   let alive = true;
@@ -89,6 +90,7 @@ export function createTerminalApp(host, ctx, { autoLs = false, run = null, close
     title: title(),
     focus() {
       if (sub) host.querySelector('.view')?.focus({ preventScroll: true });
+      else if (ctx.coarse) el.focus({ preventScroll: true }); // only a direct tap opens the phone keyboard
       else term.focus();
     },
     key(e) {

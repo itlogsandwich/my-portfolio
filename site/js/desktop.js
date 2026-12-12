@@ -49,7 +49,8 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
   const left = el('div', 'bar-left');
   const launcherBtn = button('launcher-btn', '▐█▌', () => toggleLauncher(), 'Launcher');
   const wsButtons = [1, 2, 3, 4, 5].map(n => button('ws', String(n), () => { wm.switchTo(n); render(); }, `Workspace ${n}`));
-  left.append(launcherBtn, ...wsButtons);
+  const tabBar = el('div', 'tabs');
+  left.append(launcherBtn, ...wsButtons, tabBar);
   const centre = el('div', 'bar-title');
   const right = el('div', 'bar-right');
   const status = content.FASTFETCH.find(([k]) => k === 'Status')?.[1] ?? '';
@@ -61,7 +62,7 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
   const power = button('power-btn', '⏻', () => togglePower(), 'Power');
   power.setAttribute('aria-haspopup', 'menu');
   const clock = el('span', 'clock');
-  right.append(el('span', null, '⌁ ███'), battery, power, clock);
+  right.append(el('span', 'net', '⌁ ███'), battery, power, clock);
   bar.append(left, centre, right);
 
   const hint = el('div', 'empty-hint');
@@ -147,6 +148,11 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
       wsButtons[i].setAttribute('aria-current', String(ws.active));
     });
     centre.textContent = v.windows.find(w => w.focused)?.title ?? '';
+    tabBar.replaceChildren(...(monocle.matches ? v.tabs : []).map(t => {
+      const b = button('tab', t.title.split(' — ')[0], () => { wm.focus(t.id); render(); });
+      b.setAttribute('aria-current', String(t.active));
+      return b;
+    }));
     hint.hidden = !enabled || v.windows.length > 0;
     if (v.focused !== lastFocused) {
       lastFocused = v.focused;
@@ -214,6 +220,15 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
       },
     };
   }
+
+  // Phones and narrow windows: one window at a time (monocle), tabs in the bar instead of 1–5.
+  const monocle = matchMedia('(max-width: 759px)');
+  const applyMode = () => {
+    wm.setMonocle(monocle.matches);
+    root.classList.toggle('monocle', monocle.matches);
+    render();
+  };
+  monocle.addEventListener('change', applyMode);
 
   const entries = launcherEntries(content);
   function toggleLauncher() {
@@ -297,6 +312,14 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
     },
     /** Workspace 1: terminal (banner + ls) | Files at ~/projects, Files focused. */
     landing() {
+      if (monocle.matches) {
+        // phones: Files first (recruiters tap folders), the terminal as the second tab
+        const files = openWindow('files', { path: '/root/projects' });
+        openWindow('terminal', { autoLs: true });
+        wm.focus(files);
+        render();
+        return;
+      }
       openWindow('terminal', { autoLs: true });
       openWindow('files', { path: '/root/projects' });
     },
@@ -317,5 +340,6 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
     },
     get enabled() { return enabled; },
   };
+  applyMode();
   return api;
 }

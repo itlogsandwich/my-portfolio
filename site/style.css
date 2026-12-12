@@ -340,8 +340,9 @@ a:hover, a:focus-visible { color: var(--red); }
 .files .item:focus-visible { outline: 1px dashed var(--red); }
 .files .empty { grid-column: 1 / -1; padding: 30px 0; text-align: center; }
 .files .preview { flex: none; width: 240px; box-sizing: border-box; padding: 14px; border-left: 1px solid #18181b; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; }
-.files .preview img { width: 100%; height: auto; border: 1px solid #222; border-radius: 4px; }
-.files .preview img.logo { width: 96px; border: 0; border-radius: 22%; }
+/* Fixed box so a late-loading screenshot can't shift the buttons under a tap. */
+.files .preview img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #000; border: 1px solid #222; border-radius: 4px; }
+.files .preview img.logo { width: 96px; aspect-ratio: 1; border: 0; border-radius: 22%; }
 .files .preview .redacted { height: 120px; display: grid; place-items: center; text-align: center; font-size: 10px; color: var(--red); background: repeating-linear-gradient(180deg, #3a3a3a 0 0.9em, transparent 0.9em 1.3em); }
 .files .ptitle { font-size: 14px; font-weight: bold; color: var(--red); }
 .files .links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
@@ -395,3 +396,11 @@ a:hover, a:focus-visible { color: var(--red); }
 }
 .power-item { all: unset; padding: 7px 10px; border-radius: 5px; cursor: pointer; color: var(--fg); }
 .power-item:hover, .power-item:focus-visible { background: rgba(224, 38, 43, 0.16); color: #fff; }
+
+/* ---------- Monocle (phones) ---------- */
+.tabs { display: flex; gap: 4px; min-width: 0; overflow-x: auto; }
+.tab { padding: 0 8px; border-radius: 4px; color: #9a9aa2; white-space: nowrap; }
+.tab[aria-current="true"] { background: var(--red); color: #0a0a0a; font-weight: bold; }
+.desktop.monocle .ws, .desktop.monocle .bar-title, .desktop.monocle .battery, .desktop.monocle .net { display: none; }
+.desktop.monocle .bar-left { flex: 1; min-width: 0; }
+.desktop.monocle .bar { gap: 10px; }
