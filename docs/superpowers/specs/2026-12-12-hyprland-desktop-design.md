@@ -102,6 +102,9 @@ the visitor discovers things.**
 - Saved in `localStorage` (returning visitors find it where they left it). `rm -rf /` shuts it
   again (the subject restored the filesystem). Log out keeps it.
 - Reduced motion: stages change without animation; the pupil doesn't track.
+- No slogan text. Behind the eye, two faint layers from the other options (owner): a dark
+  subject-file page bottom-left with a dim CLASSIFIED stamp, and a few survey contour lines in
+  two corners. Kept low-contrast so the eye stays the focus (canvas artboard W4).
 
 ### Waybar (top bar, ~28 px)
 
