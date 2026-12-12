@@ -86,8 +86,22 @@ short boot.
 
 ### Wallpaper
 
-Our own, drawn in CSS (no image files, no Arch or Omarchy logos): near-black with a faint,
-huge redaction-bar motif and a dim red glow, so it reads as "classified" through the gaps.
+More than black (owner, on approval). Our own artwork drawn in CSS/inline SVG (no photos, no
+Arch or Omarchy logos), visible in the gaps, on empty workspaces and behind the launcher. The
+owner picked **W3, the eye**, with a twist (owner's idea): **the eye starts shut and opens as
+the visitor discovers things.**
+
+- *Discoveries* (each counts once): each of the 7 projects opened (viewer or Files preview),
+  `about.txt`, `contact.txt`, the hidden `.bashrc` (`ls -a` or `cat`), running DO_NOT_RUN, the
+  `p` secret inside it, getting trapped in vim (the containment note), using the launcher.
+  Depth in the tree isn't used: it's only three levels, so the eye would open in seconds.
+- Level = discoveries / total → stages *shut → slit → half → open*; each step is a slow
+  blink-open of the lids (SVG), the red glow growing with it.
+- At 100%: the redacted red pupil follows the cursor, and the bar's battery text changes from
+  `Barely Surviving` to `PERCEIVED`.
+- Saved in `localStorage` (returning visitors find it where they left it). `rm -rf /` shuts it
+  again (the subject restored the filesystem). Log out keeps it.
+- Reduced motion: stages change without animation; the pupil doesn't track.
 
 ### Waybar (top bar, ~28 px)
 
