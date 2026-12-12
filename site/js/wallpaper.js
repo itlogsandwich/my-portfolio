@@ -116,24 +116,34 @@ export function mountWallpaper(el, exposure, { reduced = false, coarse = false }
 
 /** The bar's launcher button: a small eye that mirrors the wallpaper's stage (and glances at the pointer when perceived). */
 export function mountBarEye(button, exposure, { reduced = false, coarse = false } = {}) {
-  const W = 24;
-  const H = 14;
+  // Drawn for ~30x18 px: thick strokes and a solid pupil; fine detail turns to mush at this size.
+  const W = 30;
+  const H = 18;
   const mid = { x: W / 2, y: H / 2 };
-  const svg = node('svg', { viewBox: `0 0 ${W} ${H}`, width: '22', height: '13', 'aria-hidden': 'true', focusable: 'false' });
+  const svg = node('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), 'aria-hidden': 'true', focusable: 'false' });
   const id = `bar-eye-${Math.random().toString(36).slice(2, 8)}`;
   const clipPath = node('path', {}, node('clipPath', { id }, node('defs', {}, svg)));
   const iris = node('g', {}, node('g', { 'clip-path': `url(#${id})` }, svg));
-  node('circle', { cx: mid.x, cy: mid.y, r: '3.6', fill: 'none', stroke: '#e0262b', 'stroke-width': '1.2' }, iris);
-  node('rect', { x: mid.x - 2.4, y: mid.y - 0.8, width: '4.8', height: '1.6', fill: '#e0262b' }, iris);
-  const outline = node('path', { fill: 'none', stroke: '#e0262b', 'stroke-width': '1.4', 'stroke-linejoin': 'round' }, svg);
+  node('circle', { cx: mid.x, cy: mid.y, r: '3.8', fill: '#e0262b' }, iris);
+  node('rect', { x: mid.x - 3.8, y: mid.y - 0.8, width: '7.6', height: '1.6', fill: '#0c0c0e' }, iris); // the redacted pupil
+  const outline = node('path', { fill: 'none', stroke: '#e0262b', 'stroke-width': '2', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+  const lashes = node('path', {
+    d: `M9 12.6 l-1.4 2.6 M${mid.x} 13.6 l0 2.8 M21 12.6 l1.4 2.6`,
+    fill: 'none', stroke: '#e0262b', 'stroke-width': '1.6', 'stroke-linecap': 'round',
+  }, svg);
   button.replaceChildren(svg);
 
   const draw = () => {
     const stage = exposure.stage();
-    const lift = 7 * OPENNESS[stage];
-    const d = `M1 ${mid.y} Q ${mid.x} ${mid.y - lift} ${W - 1} ${mid.y} Q ${mid.x} ${mid.y + lift} 1 ${mid.y} Z`;
-    clipPath.setAttribute('d', d);
+    const lift = 14 * OPENNESS[stage]; // a quadratic peaks at half its control height: 7 px when fully open
+    const shut = lift < 0.5;
+    // shut: one lid curving down over the eye, lashes under it; otherwise an almond that widens
+    const d = shut
+      ? `M3 ${mid.y} Q ${mid.x} ${mid.y + 7} ${W - 3} ${mid.y}`
+      : `M2 ${mid.y} Q ${mid.x} ${mid.y - lift} ${W - 2} ${mid.y} Q ${mid.x} ${mid.y + lift} 2 ${mid.y} Z`;
+    clipPath.setAttribute('d', shut ? 'M0 0' : d);
     outline.setAttribute('d', d);
+    lashes.style.display = shut ? '' : 'none';
     svg.dataset.stage = String(stage);
     if (stage < 4) iris.removeAttribute('transform');
   };
@@ -142,7 +152,7 @@ export function mountBarEye(button, exposure, { reduced = false, coarse = false 
     const r = button.getBoundingClientRect();
     const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 300));
     const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 300));
-    iris.setAttribute('transform', `translate(${(dx * 2.2).toFixed(2)} ${(dy * 1.2).toFixed(2)})`);
+    iris.setAttribute('transform', `translate(${(dx * 3).toFixed(2)} ${(dy * 1.5).toFixed(2)})`);
   });
   exposure.onChange(draw);
   draw();

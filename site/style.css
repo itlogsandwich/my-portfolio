@@ -230,7 +230,7 @@ a:hover, a:focus-visible { color: var(--red-text); }
 :where(.bar button) { all: unset; cursor: pointer; } /* :where keeps .ws/.launcher-btn styles winning */
 .bar button:focus-visible { outline: 1px dashed var(--red); outline-offset: 2px; }
 .bar-left { display: flex; align-items: center; gap: 4px; }
-.launcher-btn { padding: 0 8px; color: var(--red-text); font-weight: bold; display: flex; align-items: center; }
+.launcher-btn { padding: 0 6px; color: var(--red-text); font-weight: bold; display: flex; align-items: center; }
 .launcher-btn svg { display: block; }
 .ws { width: 22px; text-align: center; border-radius: 4px; color: #808088; }
 .ws.occupied { color: #9a9aa2; text-decoration: underline; text-underline-offset: 3px; } /* not colour alone */
