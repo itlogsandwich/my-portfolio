@@ -139,6 +139,28 @@ fn focus_grid() {
     }
 }
 
+/// Is our iframe the portfolio's focused element? A top-level page (no frame) always is.
+fn wanted_focus() -> bool {
+    let Some(window) = web_sys::window() else { return false };
+    match window.frame_element() {
+        Ok(Some(frame)) => window
+            .parent()
+            .ok()
+            .flatten()
+            .and_then(|p| p.document())
+            .and_then(|d| d.active_element())
+            .is_some_and(|active| active == frame),
+        _ => true,
+    }
+}
+
+fn grid_focused() -> bool {
+    web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.active_element())
+        .is_some_and(|a| a.id() == "grid")
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     console_error_panic_hook_set();
     let seed = js_sys::Date::now() as u64;
@@ -185,16 +207,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui::draw(f, &mut app);
         // The grid joins the DOM only after the first frame is flushed, so focus on the second.
         frames = frames.saturating_add(1);
+        // Whenever the portfolio has focused our iframe (or we're the top-level page), the grid
+        // holds focus; never otherwise, since a same-origin iframe calling focus() would pull it
+        // away from the window the visitor moved to. Checked every frame: the parent's focus calls
+        // land at unpredictable moments and can leave focus on our <body>.
+        if frames >= 2 && wanted_focus() && !grid_focused() {
+            focus_grid();
+        }
         if frames == 2 {
-            // Only take focus if our frame has it: a same-origin iframe calling focus() would
-            // otherwise pull it away from whatever window the visitor moved to while we loaded.
-            let has_focus = web_sys::window()
-                .and_then(|w| w.document())
-                .and_then(|d| d.has_focus().ok())
-                .unwrap_or(false);
-            if has_focus {
-                focus_grid();
-            }
             post_to_parent("dnr:ready");
         }
         // The portfolio's wallpaper eye counts finding the secret as a discovery.

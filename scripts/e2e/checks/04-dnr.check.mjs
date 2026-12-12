@@ -32,7 +32,8 @@ export default async function (ctx) {
     ok(await b.until(`${FRAME_TEXT}.includes('Do not perceive me')`, 10000), 'dnr: dossier running');
     await b.sleep(300);
     await b.keys('2');
-    ok(await b.until(`${FRAME_TEXT}.includes('borrow checker')`, 3000), 'dnr: keys work without clicking into it');
+    const focus = `(() => { const f = document.querySelector('.dnr iframe'); const d = f?.contentDocument; return document.activeElement?.tagName + '.' + document.activeElement?.className + ' | frame: ' + d?.activeElement?.tagName + '#' + d?.activeElement?.id; })()`;
+    ok(await b.until(`${FRAME_TEXT}.includes('borrow checker')`, 3000), `dnr: keys work without clicking into it (focus: ${await b.eval(focus)})`);
     await b.keys('l');
     ok(await b.until(`${FRAME_TEXT}.includes('Incident Log') && ${FRAME_TEXT}.includes('cargo build')`, 4000), 'dnr: l → next tab');
     await b.click(`[...document.querySelectorAll('.dnr .footer button')].find(e => e.textContent === '[1]')`);
