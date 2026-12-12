@@ -37,7 +37,9 @@ test('displayPath', () => {
 test('aurora LINKS has no github', () =>
   assert.ok(!lookup(root, '/root/projects/aurora/LINKS').lines.join().includes('github.com')));
 
-test('philip has no screenshot node', () =>
-  assert.equal(lookup(root, '/root/projects/philip/screenshot.png'), null));
+test('philip has a logo, not a screenshot', () => {
+  assert.equal(lookup(root, '/root/projects/philip/screenshot.png'), null);
+  assert.equal(lookup(root, '/root/projects/philip/logo.png').kind, 'image');
+});
 
 test('walk includes nested files', () => assert.ok(walk(root).includes('/root/projects/stride-hub/README.md')));

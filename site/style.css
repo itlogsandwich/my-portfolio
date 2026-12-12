@@ -195,3 +195,4 @@ a:hover, a:focus-visible { color: var(--red); }
 }
 .dnr .body { position: relative; }
 .dnr .loading { position: absolute; left: 14px; top: 12px; }
+.viewer img.logo { width: 10em; border: 0; border-radius: 22%; }

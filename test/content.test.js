@@ -26,11 +26,12 @@ test('images exist on disk; every project but philip has an image and a link', (
   }
 });
 
-test('philip links nothing', () => {
+test('philip links nothing and shows its logo', () => {
   const p = PROJECTS.find(p => p.id === 'philip');
   assert.equal(p.repo, undefined);
   assert.equal(p.site, undefined);
-  assert.equal(p.img, undefined);
+  assert.equal(p.img, 'assets/projects/philip.png');
+  assert.equal(p.logo, true);
 });
 
 test('aurora links only to its website', () => {

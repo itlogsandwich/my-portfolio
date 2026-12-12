@@ -88,6 +88,8 @@ export const PROJECTS = [
       'broadcast for a whole city. LGU console, citizen app, ML risk service.',
     ],
     stack: 'Rust/Axum · PostGIS · Nuxt 4 · Capacitor (Android) · Python/FastAPI',
+    img: 'assets/projects/philip.png',
+    logo: true, // a logo, not a screenshot: shown small
   },
 ];
 

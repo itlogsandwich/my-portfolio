@@ -11,7 +11,7 @@ function projectDir(p) {
     'README.md': file([p.title, '', ...p.blurb, '', `stack: ${p.stack}`], { project: p.id }),
     LINKS: file(links.length ? links : ['[ RESTRICTED ]'], { link: true, project: p.id }),
   };
-  if (p.img) children['screenshot.png'] = { kind: 'image', project: p.id };
+  if (p.img) children[p.logo ? 'logo.png' : 'screenshot.png'] = { kind: 'image', project: p.id };
   return dir(children, { project: p.id });
 }
 

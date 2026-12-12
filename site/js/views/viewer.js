@@ -34,7 +34,8 @@ export async function openViewer(project, { reduced }) {
   const figure = document.createElement('figure');
   if (project.img) {
     const img = document.createElement('img');
-    Object.assign(img, { src: project.img, alt: `${project.title} screenshot`, loading: 'lazy' });
+    Object.assign(img, { src: project.img, alt: `${project.title} ${project.logo ? 'logo' : 'screenshot'}`, loading: 'lazy' });
+    if (project.logo) img.className = 'logo';
     figure.append(img);
   } else {
     figure.className = 'redacted';

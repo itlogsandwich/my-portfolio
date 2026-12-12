@@ -45,7 +45,6 @@ Static hosting, publish directory **`site`**. Never publish the repo root.
 
 - **Render**: New → Static Site → this repo, build command empty, publish directory `site`.
   Works from a private repo.
-- **GitHub Pages**: needs the repo public (or a paid plan). Settings → Pages → Source:
-  *GitHub Actions*, with a workflow that uploads `site/`
-  (`actions/upload-pages-artifact` with `path: site`, then `actions/deploy-pages`).
-  Don't use branch-based Pages: it would serve the repo root and `docs/`.
+- **GitHub Pages** (set up): `.github/workflows/pages.yml` deploys `site/` on every push to
+  `main`. One-time: make the repo public (or use a paid plan), then Settings → Pages →
+  Source: *GitHub Actions*. Don't switch to branch-based Pages: it would serve `docs/` too.
