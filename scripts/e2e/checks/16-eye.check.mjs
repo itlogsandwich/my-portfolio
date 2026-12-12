@@ -5,6 +5,7 @@ const OPEN = `Number(document.querySelector('.wallpaper svg')?.dataset.open)`;
 const IRIS = `document.querySelector('.wallpaper .iris')?.getAttribute('transform') ?? ''`;
 const BATTERY = `document.querySelector('.battery .sr-only')?.textContent`;
 const BAR_EYE = `Number(document.querySelector('.launcher-btn svg')?.dataset.stage)`;
+const FAVICON = `(() => { const h = document.querySelector('link[rel="icon"]')?.href ?? ''; const m = decodeURIComponent(h).match(/data-stage="([0-4])"/); return h.startsWith('data:image/svg+xml') && m ? Number(m[1]) : -1; })()`;
 const IDS = ['phantom-route', 'stride-hub', 'click-dat', 'nix-files', 'block-deez-chains', 'aurora', 'philip'];
 const reducedMotion = `() => { const mm = window.matchMedia.bind(window); window.matchMedia = q => q.includes('prefers-reduced-motion') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q); }`;
 
@@ -22,6 +23,7 @@ export default async function (ctx) {
     await openProject('philip');
     ok(await b.until(`${STAGE} === 1`, 2000), 'eye: two discoveries open it to a slit');
     ok(await b.until(`${BAR_EYE} === 1`, 2000), 'eye: the bar eye follows the stage');
+    ok(await b.until(`${FAVICON} === 1`, 2000), 'eye: so does the tab icon');
     ok(await b.until(`${OPEN} > 0`, 3000), 'eye: the lids actually move');
     await b.go(base);
     await b.until(LANDED, 8000);
@@ -52,6 +54,7 @@ export default async function (ctx) {
     ok(await b.until(`${STAGE} === 4`, 3000), 'eye: every discovery → perceived');
     ok(await b.until(`${BATTERY} === 'PERCEIVED'`, 1000), 'eye: the bar says PERCEIVED');
     ok(await b.until(`${BAR_EYE} === 4`, 2000), 'eye: the bar eye is fully open');
+    ok(await b.until(`${FAVICON} === 4`, 2000), 'eye: the tab icon too');
     await b.keys('q');
     await b.until(`!document.querySelector('.win.focused .dnr')`, 3000);
     await b.move(200, 800);

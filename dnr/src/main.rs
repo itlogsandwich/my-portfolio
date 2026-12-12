@@ -190,6 +190,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     window.add_event_listener_with_callback("focus", on_focus.as_ref().unchecked_ref()).map_err(js_err)?;
     on_focus.forget();
 
+    // Keys that reach our document but not the grid (focus left on <body>, which happens under
+    // load however hard we refocus) still drive the app. Grid keys go through ratzilla above.
+    let on_doc_key = Closure::<dyn FnMut(web_sys::KeyboardEvent)>::new({
+        let app = app.clone();
+        move |e: web_sys::KeyboardEvent| {
+            let on_grid = e
+                .target()
+                .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                .is_some_and(|el| el.id() == "grid");
+            if !on_grid {
+                let key: KeyEvent = e.into();
+                app.borrow_mut().on_key(vim_keys(key.code));
+                focus_grid();
+            }
+        }
+    });
+    window.add_event_listener_with_callback("keydown", on_doc_key.as_ref().unchecked_ref()).map_err(js_err)?;
+    on_doc_key.forget();
+
     let mut last = js_sys::Date::now();
     let mut frames = 0u32;
     let mut exited = false;

@@ -146,6 +146,15 @@ export function mountBarEye(button, exposure, { reduced = false, coarse = false 
     lashes.style.display = shut ? '' : 'none';
     svg.dataset.stage = String(stage);
     if (stage < 4) iris.removeAttribute('transform');
+    // the browser tab shows the same eye, padded to a square
+    const icon = document.querySelector('link[rel="icon"]');
+    if (icon) {
+      const square = svg.cloneNode(true);
+      square.setAttribute('viewBox', `0 ${(H - W) / 2} ${W} ${W}`);
+      square.setAttribute('width', '32');
+      square.setAttribute('height', '32');
+      icon.href = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(square));
+    }
   };
   document.addEventListener('pointermove', e => {
     if (reduced || coarse || exposure.stage() < 4) return;
