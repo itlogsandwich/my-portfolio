@@ -171,6 +171,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut last = js_sys::Date::now();
     let mut frames = 0u32;
     let mut exited = false;
+    let mut secret_seen = false;
     terminal.draw_web(move |f| {
         let now = js_sys::Date::now();
         if now - last > 1000.0 {
@@ -187,6 +188,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if frames == 2 {
             focus_grid();
             post_to_parent("dnr:ready");
+        }
+        // The portfolio's wallpaper eye counts finding the secret as a discovery.
+        if app.secret && !secret_seen {
+            secret_seen = true;
+            post_to_parent("dnr:secret");
         }
         if app.quit && !exited {
             exited = true;

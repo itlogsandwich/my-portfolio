@@ -8,7 +8,7 @@ const SRC = 'do_not_run/index.html';
 const READY_TIMEOUT_MS = 15000;
 const FORWARD = new Set(['1', '2', '3', 'q', 'p', 'h', 'l', 'Escape']);
 
-export function openDnr(host, { onFrameKey } = {}) {
+export function openDnr(host, { onFrameKey, onReady, onSecret } = {}) {
   let key = () => false;
   let close = () => {};
 
@@ -50,6 +50,9 @@ export function openDnr(host, { onFrameKey } = {}) {
         clearTimeout(timer);
         loading.remove();
         frame.focus();
+        onReady?.();
+      } else if (e.data === 'dnr:secret') {
+        onSecret?.();
       } else if (e.data === 'dnr:exit') {
         result = true;
         view.close();

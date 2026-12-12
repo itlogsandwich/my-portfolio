@@ -3,6 +3,7 @@ import { createDesktop } from './desktop.js';
 import { runBoot } from './views/boot.js';
 import { buildFs, walk } from './fs.js';
 import { runRmrf } from './views/rmrf.js';
+import { createExposure } from './exposure.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -14,10 +15,16 @@ const setRooted = on => {
   try { on ? localStorage.setItem('rooted', '1') : localStorage.removeItem('rooted'); } catch { /* ignore */ }
 };
 
+// Saved discoveries (the wallpaper's eye). Accessing localStorage itself can throw in sandboxes.
+let store;
+try { store = window.localStorage; } catch { store = { getItem: () => null, setItem() {}, removeItem() {} }; }
+const exposure = createExposure(store);
+
 const desktop = createDesktop(root, {
   content,
   reduced,
   coarse,
+  exposure,
   onLogout: () => {
     setRooted(false);
     boot();
@@ -30,6 +37,7 @@ const desktop = createDesktop(root, {
   onRmrf: async ({ print, screen }) => {
     desktop.freeze();
     await runRmrf({ paths: walk(buildFs(content)), print, screen, windows: desktop.windowFrames(), bar: desktop.bar, reduced });
+    exposure.reset(); // the subject restored the filesystem, and their privacy
     await boot(); // returning visitor: short path back in
   },
 });

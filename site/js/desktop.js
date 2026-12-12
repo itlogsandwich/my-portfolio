@@ -8,6 +8,7 @@ import { createViewerApp } from './apps/viewer.js';
 import { createFilesApp } from './apps/files.js';
 import { launcherEntries } from './launcher.js';
 import { openLauncher } from './views/launcher.js';
+import { mountWallpaper } from './wallpaper.js';
 
 const APPS = { terminal: createTerminalApp, viewer: createViewerApp, files: createFilesApp };
 const TOP = 48; // bar: 6 px margin + 30 px + 12 px gap
@@ -29,7 +30,7 @@ const button = (cls, text, onClick, label) => {
 /** mod = Alt alone (Ctrl+Alt is AltGr on Windows keyboards: leave it to typing). */
 export const isMod = e => e.altKey && !e.ctrlKey && !e.metaKey;
 
-export function createDesktop(root, { content, reduced, coarse, onLogout, onLock, onRmrf, extraApps = {} }) {
+export function createDesktop(root, { content, reduced, coarse, exposure, onLogout, onLock, onRmrf, extraApps = {} }) {
   const apps = { ...APPS, ...extraApps };
   const wm = createWM();
   const open = new Map(); // id → { app, frame, title }
@@ -70,6 +71,14 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
   hint.append(hintButtons);
 
   root.append(wallpaper, layer, hint, bar);
+  if (exposure) {
+    mountWallpaper(wallpaper, exposure, { reduced, coarse });
+    // fully perceived: the battery stops pretending
+    const battery = () => { batterySaid.textContent = exposure.stage() === 4 ? 'PERCEIVED' : status; };
+    exposure.onChange(battery);
+    battery();
+  }
+  const discover = key => exposure?.discover(key);
 
   const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
   tick();
@@ -108,6 +117,7 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
       isFocused: () => wm.view().focused === id,
       logout: () => onLogout(),
       rmrf: opts2 => onRmrf(opts2),
+      discover,
       frameKey,
     };
     const entry = { frame, title, app: null };
@@ -242,7 +252,7 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
         render();
       },
     });
-    api.onLauncherOpen?.();
+    discover('launcher');
   }
 
   // ---------- keyboard ----------
@@ -289,7 +299,6 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
     render,
     setHints,
     modal: null, // a launcher or menu that takes every key while open
-    onLauncherOpen: null,
     runAction,
     onPower: null,
     bindings: {
