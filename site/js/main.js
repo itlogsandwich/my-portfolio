@@ -2,7 +2,8 @@ import * as content from './content.js';
 import { createShell } from './shell.js';
 import { createTerm } from './term.js';
 import { runBoot } from './views/boot.js';
-import { HOME } from './fs.js';
+import { HOME, buildFs, walk } from './fs.js';
+import { runRmrf } from './views/rmrf.js';
 import { openViewer } from './views/viewer.js';
 import { openLess } from './views/less.js';
 import { openVim } from './views/vim.js';
@@ -50,8 +51,13 @@ async function handleAction(action) {
       if (!ran) term.print([[{ t: 'bash: ./DO_NOT_RUN: cannot execute binary file', c: 'red' }]]);
       break;
     }
+    case 'rmrf':
+      term.setEnabled(false);
+      await runRmrf({ paths: walk(buildFs(content)), print: term.print, screen: el, reduced });
+      await boot(); // returning visitor: short path back in
+      break;
     default:
-      console.log('TODO', action);
+      console.log('unknown action', action);
   }
 }
 
