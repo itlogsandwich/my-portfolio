@@ -22,6 +22,11 @@ const desktop = createDesktop(root, {
     setRooted(false);
     boot();
   },
+  onLock: async () => {
+    desktop.freeze();
+    await runBoot(document.body, { mode: 'lock', reduced });
+    desktop.resume();
+  },
   onRmrf: async ({ print, screen }) => {
     desktop.freeze();
     await runRmrf({ paths: walk(buildFs(content)), print, screen, reduced });
@@ -37,7 +42,7 @@ window.visualViewport?.addEventListener('resize', () => {
 
 async function boot() {
   desktop.teardown();
-  await runBoot(document.body, { returning: isRooted(), reduced });
+  await runBoot(document.body, { mode: isRooted() ? 'returning' : 'full', reduced });
   setRooted(true);
   desktop.start({ landing: true });
 }

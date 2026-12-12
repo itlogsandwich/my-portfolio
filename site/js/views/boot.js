@@ -20,12 +20,20 @@ function logLine(text) {
   return { div, parts };
 }
 
-export async function runBoot(host, { returning, reduced }) {
+/**
+ * mode 'full': passphrase → ACCESS DENIED → exploit log. 'returning': one cached-exploit line.
+ * 'lock': the passphrase screen alone, over the live desktop; any passphrase unlocks.
+ */
+export async function runBoot(host, { mode = 'full', reduced }) {
   const root = document.createElement('div');
   root.className = 'boot';
   host.append(root);
   try {
-    if (returning) {
+    if (mode === 'lock') {
+      await unlock(root, reduced, { deny: false });
+      return;
+    }
+    if (mode === 'returning') {
       root.classList.add('log');
       const { div, parts } = logLine('[ OK ] root shell obtained (cached exploit)');
       for (const [el, t] of parts) el.textContent = t;
@@ -40,7 +48,7 @@ export async function runBoot(host, { returning, reduced }) {
   }
 }
 
-function unlock(root, reduced) {
+function unlock(root, reduced, { deny = true } = {}) {
   root.innerHTML = `
     <div class="plymouth">
       <div class="logo" aria-hidden="true"></div>
@@ -83,9 +91,11 @@ function unlock(root, reduced) {
       sink.disabled = true;
       clearTimeout(idle);
       hint.hidden = true;
-      field.classList.add('shake');
-      $('.denied').hidden = false;
-      await sleep(reduced ? 300 : 900);
+      if (deny) {
+        field.classList.add('shake');
+        $('.denied').hidden = false;
+        await sleep(reduced ? 300 : 900);
+      }
       clearInterval(flicker);
       document.removeEventListener('keydown', refocus, true);
       resolve();

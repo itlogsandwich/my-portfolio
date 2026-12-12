@@ -376,3 +376,22 @@ a:hover, a:focus-visible { color: var(--red); }
 .launcher li[aria-selected="true"] button { background: rgba(224, 38, 43, 0.16); color: #fff; }
 .launcher li button:hover { background: #16161a; }
 .launcher .hint { color: #6b6b72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Power menu ---------- */
+.power-menu {
+  position: absolute;
+  top: 42px;
+  right: 60px;
+  z-index: 9;
+  min-width: 150px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #2e2e33;
+  border-radius: 8px;
+  background: rgba(12, 12, 14, 0.97);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  font-size: 12px;
+}
+.power-item { all: unset; padding: 7px 10px; border-radius: 5px; cursor: pointer; color: var(--fg); }
+.power-item:hover, .power-item:focus-visible { background: rgba(224, 38, 43, 0.16); color: #fff; }

@@ -29,7 +29,7 @@ const button = (cls, text, onClick, label) => {
 /** mod = Alt alone (Ctrl+Alt is AltGr on Windows keyboards: leave it to typing). */
 export const isMod = e => e.altKey && !e.ctrlKey && !e.metaKey;
 
-export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf, extraApps = {} }) {
+export function createDesktop(root, { content, reduced, coarse, onLogout, onLock, onRmrf, extraApps = {} }) {
   const apps = { ...APPS, ...extraApps };
   const wm = createWM();
   const open = new Map(); // id → { app, frame, title }
@@ -58,7 +58,8 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
   batteryNoise.setAttribute('aria-hidden', 'true');
   const batterySaid = el('span', 'sr-only', status);
   battery.append('▮▮▯ ', batteryNoise, batterySaid);
-  const power = button('power-btn', '⏻', () => api.onPower?.(power), 'Power');
+  const power = button('power-btn', '⏻', () => togglePower(), 'Power');
+  power.setAttribute('aria-haspopup', 'menu');
   const clock = el('span', 'clock');
   right.append(el('span', null, '⌁ ███'), battery, power, clock);
   bar.append(left, centre, right);
@@ -174,6 +175,46 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
     }
   }
 
+  /** Power menu under the bar's ⏻: Lock keeps the session; Log out / Reboot replay the break-in. */
+  function togglePower() {
+    if (!enabled) return;
+    if (api.modal) { api.modal.close(); return; }
+    const menu = el('div', 'power-menu');
+    menu.setAttribute('role', 'menu');
+    const close = () => {
+      if (!menu.isConnected) return;
+      menu.remove();
+      document.removeEventListener('pointerdown', outside, true);
+      api.modal = null;
+      lastFocused = null;
+      render();
+    };
+    const outside = e => { if (!menu.contains(e.target) && e.target !== power) close(); };
+    const item = (label, fn) => {
+      const b = button('power-item', label, () => { close(); fn(); });
+      b.setAttribute('role', 'menuitem');
+      return b;
+    };
+    menu.append(item('Lock', () => onLock()), item('Log out', () => onLogout()), item('Reboot', () => onLogout()));
+    root.append(menu);
+    document.addEventListener('pointerdown', outside, true);
+    menu.querySelector('button').focus();
+    api.modal = {
+      close,
+      key(e) {
+        if (e.key === 'Escape') { e.preventDefault(); close(); return true; }
+        const items = [...menu.querySelectorAll('button')];
+        const i = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+          return true;
+        }
+        return false; // Enter/Space activate the focused item natively
+      },
+    };
+  }
+
   const entries = launcherEntries(content);
   function toggleLauncher() {
     if (!enabled) return;
@@ -266,7 +307,13 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
       render();
     },
     /** Stop taking input (the panic and the boot run over the desktop). */
-    freeze() { enabled = false; },
+    freeze() { api.modal?.close(); enabled = false; },
+    /** After the lock screen: input back, focus back to the focused window. */
+    resume() {
+      enabled = true;
+      lastFocused = null;
+      render();
+    },
     get enabled() { return enabled; },
   };
   return api;
