@@ -3,14 +3,14 @@
 import { decrypt, Rng } from '../effects.js';
 import { mountView, createScrollKeys, button } from './scroll.js';
 
-export async function openViewer(project, { reduced }) {
+export function openViewer(host, project, { reduced }) {
   const links = [
     project.repo && { key: 'r', label: '[r] repo', href: project.repo },
     project.site && { key: 'w', label: '[w] website', href: project.site },
   ].filter(Boolean);
 
   let scrollKeys;
-  const view = mountView('viewer', e => {
+  const view = mountView(host, 'viewer', e => {
     if (e.key === 'q' || e.key === 'Escape') { e.preventDefault(); view.close(); return; }
     const link = links.find(l => l.key === e.key && !e.ctrlKey && !e.metaKey);
     if (link) { e.preventDefault(); window.open(link.href, '_blank', 'noopener'); return; }
@@ -66,5 +66,5 @@ export async function openViewer(project, { reduced }) {
   };
   tick();
 
-  await view.closed;
+  return { key: view.key, closed: view.closed };
 }

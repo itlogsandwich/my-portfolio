@@ -6,13 +6,13 @@ import { mountView, createScrollKeys, button } from './scroll.js';
 const CTRL_C_HINT = 'Type  :qa  and press <Enter> to exit Vim';
 const TRAPPED = '[CONTAINMENT NOTE] Subject is trapped in vim. Do not assist.';
 
-export async function openVim(name, lines) {
+export function openVim(host, name, lines) {
   let scrollKeys;
   let cmd = null; // null = normal mode, string = typing after ':'
   let lastZ = false;
   let failures = 0;
 
-  const view = mountView('vim', onKey);
+  const view = mountView(host, 'vim', onKey);
   const { body, footer } = view;
   scrollKeys = createScrollKeys(body);
 
@@ -95,5 +95,5 @@ export async function openVim(name, lines) {
     scrollKeys(e);
   }
 
-  await view.closed;
+  return { key: view.key, closed: view.closed };
 }

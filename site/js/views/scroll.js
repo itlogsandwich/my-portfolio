@@ -1,7 +1,10 @@
-// Shared bits for full-screen views: the overlay itself and vim-style scrolling keys.
+// Shared bits for views: the overlay itself and vim-style scrolling keys.
 
-/** Mounts a full-screen view; resolves `closed` after close(). Keys go to onKey while open. */
-export function mountView(className, onKey) {
+/**
+ * Mounts a view filling `host`; resolves `closed` after close(). It adds no global listeners:
+ * whoever owns the keyboard calls `key(e)` while the view is open.
+ */
+export function mountView(host, className, onKey = () => false) {
   const root = document.createElement('div');
   root.className = `view ${className}`;
   root.tabIndex = -1;
@@ -10,19 +13,20 @@ export function mountView(className, onKey) {
   const footer = document.createElement('div');
   footer.className = 'footer';
   root.append(body, footer);
-  document.body.append(root);
+  host.append(root);
   root.focus({ preventScroll: true });
 
   let done;
+  let open = true;
   const closed = new Promise(r => { done = r; });
-  const listener = e => onKey(e);
-  document.addEventListener('keydown', listener, true);
   const close = () => {
-    document.removeEventListener('keydown', listener, true);
+    if (!open) return;
+    open = false;
     root.remove();
     done();
   };
-  return { root, body, footer, close, closed };
+  const key = e => (open ? onKey(e) !== false : false);
+  return { root, body, footer, close, closed, key };
 }
 
 /** j/k/arrows one line, space/PageDown/PageUp/b a page, gg top, G bottom. */

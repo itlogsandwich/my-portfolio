@@ -25,7 +25,7 @@ body {
 
 ::selection { background: var(--red); color: #000; }
 
-#term {
+.term {
   height: 100dvh;
   overflow-y: auto;
   padding: 12px 14px 24px;
@@ -116,14 +116,13 @@ a:hover, a:focus-visible { color: var(--red); }
   .plymouth .cursor, .shake { animation: none; }
 }
 
-/* Full-screen views: project viewer, less, vim */
+/* Views: project viewer, less, vim, DO_NOT_RUN. They fill whatever host they mount in. */
 .view {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 5;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
   background: var(--bg);
   outline: none;
 }

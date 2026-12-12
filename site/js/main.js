@@ -19,6 +19,19 @@ const term = createTerm(el, {
   reduced,
 });
 
+// One keyboard router (until the desktop takes over in Task 8): an open view gets every key.
+let view = null;
+document.addEventListener('keydown', e => {
+  if (view) view.key(e);
+  else term.key(e);
+}, true);
+
+// Phones: keep the prompt above the on-screen keyboard (iOS ignores interactive-widget).
+window.visualViewport?.addEventListener('resize', () => {
+  el.style.height = Math.round(visualViewport.height) + 'px';
+  term.scrollDown();
+});
+
 async function onRun(line) {
   const r = shell.exec(line);
   term.print(r.lines);
@@ -37,18 +50,17 @@ async function handleAction(action) {
       await boot();
       break;
     case 'viewer':
-      await inView(() => openViewer(action.project, { reduced }));
+      await inView(() => openViewer(document.body, action.project, { reduced }));
       break;
     case 'less':
-      await inView(() => openLess(action.name, action.lines));
+      await inView(() => openLess(document.body, action.name, action.lines));
       break;
     case 'vim':
-      await inView(() => openVim(action.name, action.lines));
+      await inView(() => openVim(document.body, action.name, action.lines));
       break;
     case 'dnr': {
       term.print([[{ t: 'exec ./DO_NOT_RUN …', c: 'dim' }]]);
-      let ran = false;
-      await inView(async () => { ran = await openDnr(); });
+      const ran = await inView(() => openDnr(document.body));
       if (!ran) term.print([[{ t: 'bash: ./DO_NOT_RUN: cannot execute binary file', c: 'red' }]]);
       break;
     }
@@ -62,12 +74,14 @@ async function handleAction(action) {
   }
 }
 
-// Full-screen views own the keyboard; the prompt comes back when they close.
+// Views own the keyboard; the prompt comes back when they close.
 async function inView(open) {
   term.setEnabled(false);
   try {
-    await open();
+    view = open();
+    return await view.closed;
   } finally {
+    view = null;
     term.setEnabled(true);
   }
 }

@@ -2,9 +2,9 @@
 
 import { mountView, createScrollKeys, button } from './scroll.js';
 
-export async function openLess(name, lines) {
+export function openLess(host, name, lines) {
   let scrollKeys;
-  const view = mountView('less', e => {
+  const view = mountView(host, 'less', e => {
     if (e.key === 'q' || e.key === 'Escape') { e.preventDefault(); view.close(); return; }
     scrollKeys(e);
   });
@@ -22,5 +22,5 @@ export async function openLess(name, lines) {
   footer.append(status, button('[q] back', () => view.close()));
   update();
 
-  await view.closed;
+  return { key: view.key, closed: view.closed };
 }

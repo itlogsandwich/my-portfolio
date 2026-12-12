@@ -1,8 +1,9 @@
-// The terminal on the page: renders shell output, owns the prompt line, keys and clicks.
+// A terminal: renders shell output, owns its prompt line and clicks. It adds no document-level
+// listeners; whoever owns the keyboard calls key(e) for keys that arrive while it has focus.
 
 import { glitch, Rng } from './effects.js';
 
-export function createTerm(el, { onRun, onComplete, history, reduced = false }) {
+export function createTerm(el, { onRun, onComplete, history, reduced = false, coarse: coarseOpt }) {
   const out = document.createElement('div');
   const row = document.createElement('div');
   const ps = document.createElement('span');
@@ -17,7 +18,7 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false }) 
   el.replaceChildren(out, row);
 
   // Touch screens: only a direct tap on the terminal opens the keyboard, never a command finishing.
-  const coarse = matchMedia('(pointer: coarse)').matches;
+  const coarse = coarseOpt ?? matchMedia('(pointer: coarse)').matches;
   const rng = new Rng(Date.now());
   const glitchers = new Set();
   let busy = 0; // >0 while a command runs; user input is ignored meanwhile
@@ -154,17 +155,6 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false }) 
     focus();
   });
 
-  // Phones: keep the prompt above the on-screen keyboard (iOS ignores interactive-widget).
-  window.visualViewport?.addEventListener('resize', () => {
-    el.style.height = Math.round(visualViewport.height) + 'px';
-    scrollDown();
-  });
-
-  // Focus wandered off (clicked text, came back from a new tab): typing still reaches the prompt.
-  document.addEventListener('keydown', e => {
-    if (!enabled || document.activeElement === input) return;
-    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) focus();
-  });
 
   function clear() {
     out.replaceChildren();
@@ -175,6 +165,13 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false }) 
     clear,
     focus,
     typeAndRun,
+    scrollDown,
+    /** Focus wandered off (clicked text, came back from a new tab): typing still reaches the prompt. */
+    key(e) {
+      if (!enabled || document.activeElement === input) return false;
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) focus();
+      return false;
+    },
     setPrompt(text) {
       ps.textContent = text;
     },
