@@ -29,7 +29,7 @@ const desktop = createDesktop(root, {
   },
   onRmrf: async ({ print, screen }) => {
     desktop.freeze();
-    await runRmrf({ paths: walk(buildFs(content)), print, screen, reduced });
+    await runRmrf({ paths: walk(buildFs(content)), print, screen, windows: desktop.windowFrames(), bar: desktop.bar, reduced });
     await boot(); // returning visitor: short path back in
   },
 });

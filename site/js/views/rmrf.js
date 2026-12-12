@@ -15,7 +15,8 @@ const SYSTEM = [
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /** `print(lines)` is the terminal's printer; `screen` is the element holding its lines. */
-export async function runRmrf({ paths, print, screen, reduced }) {
+/** `windows`: the desktop's window frames, oldest first; `bar`: Waybar. Both are taken down too. */
+export async function runRmrf({ paths, print, screen, windows = [], bar = null, reduced }) {
   let skip = false; // set by any key or tap: jump to the restore notice
   const ff = () => { skip = true; };
   document.addEventListener('keydown', ff, true);
@@ -46,6 +47,19 @@ export async function runRmrf({ paths, print, screen, reduced }) {
         await sleep(33);
       }
     }
+
+    // 2b. Then the desktop: each window glitches out, newest first, then the bar.
+    for (const frame of [...windows].reverse()) {
+      if (!frame.hidden && !skip && !reduced) {
+        for (let i = 0; i < 6 && !skip; i++) {
+          for (const n of frame.querySelectorAll('.line, .name, .t, .blurb')) n.textContent = glitch(n.textContent, 0.3, rng);
+          frame.style.opacity = String(1 - i / 6);
+          await sleep(40);
+        }
+      }
+      frame.remove();
+    }
+    if (bar) bar.style.visibility = 'hidden';
 
     // 3. Kernel panic.
     document.body.append(overlay);

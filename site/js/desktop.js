@@ -291,6 +291,7 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onLock
     start({ landing = true } = {}) {
       enabled = true;
       root.hidden = false;
+      bar.style.visibility = ''; // rm -rf hides it
       render();
       if (landing) api.landing();
     },
