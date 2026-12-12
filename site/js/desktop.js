@@ -6,6 +6,8 @@ import { glitch, Rng } from './effects.js';
 import { createTerminalApp } from './apps/terminal.js';
 import { createViewerApp } from './apps/viewer.js';
 import { createFilesApp } from './apps/files.js';
+import { launcherEntries } from './launcher.js';
+import { openLauncher } from './views/launcher.js';
 
 const APPS = { terminal: createTerminalApp, viewer: createViewerApp, files: createFilesApp };
 const TOP = 48; // bar: 6 px margin + 30 px + 12 px gap
@@ -45,7 +47,7 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
   const bar = el('nav', 'bar');
   bar.setAttribute('aria-label', 'Waybar');
   const left = el('div', 'bar-left');
-  const launcherBtn = button('launcher-btn', '▐█▌', () => api.onLauncher?.(), 'Launcher');
+  const launcherBtn = button('launcher-btn', '▐█▌', () => toggleLauncher(), 'Launcher');
   const wsButtons = [1, 2, 3, 4, 5].map(n => button('ws', String(n), () => { wm.switchTo(n); render(); }, `Workspace ${n}`));
   left.append(launcherBtn, ...wsButtons);
   const centre = el('div', 'bar-title');
@@ -154,7 +156,38 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
   function setHints(list) {
     hintButtons.replaceChildren(...list.map(([label, fn]) => button('hint-btn', label, fn)));
   }
-  setHints([['alt+Enter terminal', () => openWindow('terminal')], ['alt+E files', () => openWindow('files')]]);
+  setHints([
+    ['alt+Enter terminal', () => openWindow('terminal')],
+    ['alt+E files', () => openWindow('files')],
+    ['alt+D launcher', () => toggleLauncher()],
+  ]);
+
+  /** Opens what a launcher entry (or anything else) asks for. */
+  function runAction(action) {
+    switch (action.type) {
+      case 'terminal': return openWindow('terminal');
+      case 'files': return openWindow('files', { path: action.path });
+      case 'viewer': return openWindow('viewer', { project: action.project });
+      case 'dnr': return openWindow('terminal', { run: './DO_NOT_RUN', closeOnExit: true });
+      case 'less': return openWindow('terminal', { run: `less ${action.path}`, closeOnExit: true });
+      default: return null;
+    }
+  }
+
+  const entries = launcherEntries(content);
+  function toggleLauncher() {
+    if (!enabled) return;
+    if (api.modal) { api.modal.close(); return; }
+    api.modal = openLauncher(root, entries, {
+      onPick: entry => runAction(entry.action),
+      onClose: () => {
+        api.modal = null;
+        lastFocused = null; // hand focus back to the focused window
+        render();
+      },
+    });
+    api.onLauncherOpen?.();
+  }
 
   // ---------- keyboard ----------
   const focusedId = () => wm.view().focused;
@@ -200,11 +233,13 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
     render,
     setHints,
     modal: null, // a launcher or menu that takes every key while open
-    onLauncher: null,
+    onLauncherOpen: null,
+    runAction,
     onPower: null,
     bindings: {
       Enter: () => openWindow('terminal'),
       KeyE: () => openWindow('files'),
+      KeyD: () => toggleLauncher(),
       KeyQ: () => { if (focusedId()) closeWindow(focusedId()); },
       KeyF: () => { wm.toggleFullscreen(); render(); },
     },
@@ -224,6 +259,7 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
       openWindow('files', { path: '/root/projects' });
     },
     teardown() {
+      api.modal?.close();
       for (const id of [...open.keys()]) closeWindow(id);
       enabled = false;
       wm.switchTo(1);
