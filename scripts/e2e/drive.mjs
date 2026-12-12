@@ -30,7 +30,22 @@ export function freePort() {
   });
 }
 
-export async function launch({ width = 1100, height = 700 } = {}) {
+const SEND_TIMEOUT_MS = 30000; // Firefox that stops answering fails the step instead of hanging the run
+
+/** Starts headless Firefox; a launch that doesn't answer (it happens under load) is retried. */
+export async function launch(opts = {}) {
+  let last;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await launchOnce(opts);
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last;
+}
+
+async function launchOnce({ width = 1100, height = 700 } = {}) {
   const port = await freePort();
   const profile = mkdtempSync(join(tmpdir(), 'ffp-'));
   const proc = spawn(FIREFOX, ['--headless', '--remote-debugging-port', String(port), '--profile', profile, '--no-remote'], { stdio: 'ignore' });
@@ -56,15 +71,24 @@ export async function launch({ width = 1100, height = 700 } = {}) {
       msg.type === 'error' ? rej(new Error(msg.error + ': ' + msg.message)) : res(msg.result);
     } else events.push(msg);
   };
+  ws.onclose = () => { for (const { rej } of pending.values()) rej(new Error('Firefox connection closed')); pending.clear(); };
   const send = (method, params = {}) => new Promise((res, rej) => {
     const n = ++id;
-    pending.set(n, { res, rej });
+    const timer = setTimeout(() => { pending.delete(n); rej(new Error(`${method}: no answer in ${SEND_TIMEOUT_MS / 1000} s`)); }, SEND_TIMEOUT_MS);
+    pending.set(n, { res: v => { clearTimeout(timer); res(v); }, rej: e => { clearTimeout(timer); rej(e); } });
     ws.send(JSON.stringify({ id: n, method, params }));
   });
-  await send('session.new', { capabilities: {} });
-  await send('session.subscribe', { events: ['log.entryAdded'] });
-  const { context } = await send('browsingContext.create', { type: 'tab' });
-  await send('browsingContext.setViewport', { context, viewport: { width, height } });
+  let context;
+  try {
+    await send('session.new', { capabilities: {} });
+    await send('session.subscribe', { events: ['log.entryAdded'] });
+    ({ context } = await send('browsingContext.create', { type: 'tab' }));
+    await send('browsingContext.setViewport', { context, viewport: { width, height } });
+  } catch (e) {
+    try { ws.close(); } catch { /* already closed */ }
+    proc.kill();
+    throw e;
+  }
 
   const pointer = actions => send('input.performActions', {
     context, actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions }],

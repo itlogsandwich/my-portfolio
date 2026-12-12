@@ -15,7 +15,7 @@ export default async function (ctx) {
 
     // sample the window count while it runs: it must go down one window at a time
     const seen = [];
-    for (let i = 0; i < 80; i++) {
+    for (const t0 = Date.now(); Date.now() - t0 < 12000;) { // time-based: the deletion log runs longer on a loaded machine
       const n = await b.eval(visible);
       if (seen.at(-1) !== n) seen.push(n);
       if (await b.eval(`!!document.querySelector('.rmrf')`)) break;
