@@ -6,7 +6,7 @@ import { tokenize, splitChain, classifyRm } from './parse.js';
 
 const COMMANDS = [
   'ls', 'cd', 'pwd', 'cat', 'less', 'vim', 'vi', 'nvim', 'open', 'xdg-open', 'fastfetch', 'help',
-  'clear', 'history', 'echo', 'whoami', 'sudo', 'pacman', 'rm', 'exit', 'logout', 'reboot',
+  'clear', 'history', 'echo', 'whoami', 'sudo', 'pacman', 'rm', 'exit', 'logout', 'reboot', 'cowsay',
 ];
 
 const HELP = [
@@ -181,6 +181,15 @@ export function createShell(content) {
         return ok(sh.history.map((h, i) => plain(`${String(i + 1).padStart(5)}  ${h}`)));
       case 'echo': return ok([plain(args.join(' '))]);
       case 'whoami': return ok([plain('root'), [{ t: '...for now.', c: 'dim' }]]);
+      case 'cowsay': // whatever they say, the eye answers
+        return ok([
+          plain(' ___________'),
+          plain('< I see you >'),
+          plain(' -----------'),
+          plain('        \\'),
+          plain('         \\'),
+          ...content.BANNER_ART.map(l => [{ t: '      ' + l, c: 'red' }]),
+        ]);
       case 'sudo': {
         const joke = plain('you are already root. that should worry you.');
         if (!args.length) return ok([joke]);

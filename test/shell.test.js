@@ -130,3 +130,13 @@ test('URLs inside any file are clickable', () => {
   assert.equal(link.t, 'https://github.com/itlogsandwich');
   assert.deepEqual(text(sh.exec('cat contact.txt')), content.CONTACT);
 });
+
+test('cowsay: whatever you say, the eye says it sees you', () => {
+  for (const cmd of ['cowsay hello world', 'cowsay', 'cowsay "moo"']) {
+    const out = text(sh.exec(cmd));
+    assert.ok(out.includes('< I see you >'), cmd);
+    assert.ok(content.BANNER_ART.every(l => out.some(o => o.includes(l.trimEnd()))), `${cmd}: the eye is drawn`);
+    assert.ok(!out.some(l => /hello|moo/.test(l)), `${cmd}: your words are ignored`);
+  }
+  assert.deepEqual(sh.complete('cows'), { line: 'cowsay ', options: [] });
+});
