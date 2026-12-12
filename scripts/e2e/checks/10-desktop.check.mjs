@@ -10,6 +10,9 @@ export default async function (ctx) {
   const b = await rooted(ctx, { width: 1440, height: 900 });
   const alt = k => b.chord(KEY.Alt, k);
   try {
+    // start from one terminal: close the landing's Files window
+    await b.click(`${WINS}.find(w => w.querySelector('.files')).querySelector('.win-close')`);
+    await b.until(`${count} === 1 && ${READY}`, 3000);
     ok(await b.eval(`!!document.querySelector('nav.bar')`), 'desktop: Waybar present');
     ok(await b.eval(activeWs) === '1', 'desktop: workspace 1 active');
     ok(await b.eval(`!!document.querySelector('.win.focused .term')`), 'desktop: a focused terminal window');

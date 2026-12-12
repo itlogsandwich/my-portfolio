@@ -10,13 +10,26 @@ export const SETTLED = `${READY} && [...document.querySelectorAll('button.seg')]
 export const seg = text => `[...document.querySelectorAll('.win.focused button.seg')].filter(e => e.textContent === ${JSON.stringify(text)}).at(-1)`;
 export const WINS = `[...document.querySelectorAll('.win:not([hidden])')]`;
 
-/** A browser that has already broken in once: lands straight in the shell. */
-export async function rooted(ctx, opts) {
+/** The landing layout is up: terminal (auto `ls` done) | Files, Files focused. */
+export const LANDED = `!document.querySelector('.boot') && !!document.querySelector('.win.focused .files') && [...document.querySelectorAll('button.seg')].some(e => e.textContent === 'DO_NOT_RUN*')`;
+export const TERM_INPUT = `[...document.querySelectorAll('.win:not([hidden])')].find(w => w.querySelector('.term'))?.querySelector('.row input')`;
+export const TERM_LINES = `[...[...document.querySelectorAll('.win:not([hidden])')].find(w => w.querySelector('.term'))?.querySelectorAll('.term .line') ?? []].map(l => l.textContent)`;
+
+/** Click into the landing terminal and wait until its prompt is ready. */
+export async function focusTerminal(b) {
+  await b.click(`[...document.querySelectorAll('.win:not([hidden])')].find(w => w.querySelector('.term')).querySelector('.term')`);
+  return b.until(SETTLED, 4000);
+}
+
+/** A browser that has already broken in once: lands straight on the desktop. */
+export async function rooted(ctx, opts, { terminal = true } = {}) {
   const b = await ctx.launch(opts);
   await b.go(ctx.base);
   await b.eval(`localStorage.setItem('rooted', '1')`);
   await b.go(ctx.base);
-  await b.until(SETTLED, 8000);
+  // landing: terminal (auto `ls`) | Files (focused). Most checks want the terminal focused.
+  await b.until(LANDED, 8000);
+  if (terminal) await focusTerminal(b);
   return b;
 }
 

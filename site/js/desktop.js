@@ -5,8 +5,9 @@ import { createWM } from './wm.js';
 import { glitch, Rng } from './effects.js';
 import { createTerminalApp } from './apps/terminal.js';
 import { createViewerApp } from './apps/viewer.js';
+import { createFilesApp } from './apps/files.js';
 
-const APPS = { terminal: createTerminalApp, viewer: createViewerApp };
+const APPS = { terminal: createTerminalApp, viewer: createViewerApp, files: createFilesApp };
 const TOP = 48; // bar: 6 px margin + 30 px + 12 px gap
 const EDGE = 12;
 
@@ -153,7 +154,7 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
   function setHints(list) {
     hintButtons.replaceChildren(...list.map(([label, fn]) => button('hint-btn', label, fn)));
   }
-  setHints([['alt+Enter terminal', () => openWindow('terminal')]]);
+  setHints([['alt+Enter terminal', () => openWindow('terminal')], ['alt+E files', () => openWindow('files')]]);
 
   // ---------- keyboard ----------
   const focusedId = () => wm.view().focused;
@@ -203,6 +204,7 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
     onPower: null,
     bindings: {
       Enter: () => openWindow('terminal'),
+      KeyE: () => openWindow('files'),
       KeyQ: () => { if (focusedId()) closeWindow(focusedId()); },
       KeyF: () => { wm.toggleFullscreen(); render(); },
     },
@@ -216,8 +218,10 @@ export function createDesktop(root, { content, reduced, coarse, onLogout, onRmrf
       render();
       if (landing) api.landing();
     },
+    /** Workspace 1: terminal (banner + ls) | Files at ~/projects, Files focused. */
     landing() {
       openWindow('terminal', { autoLs: true });
+      openWindow('files', { path: '/root/projects' });
     },
     teardown() {
       for (const id of [...open.keys()]) closeWindow(id);

@@ -3,7 +3,7 @@
 
 import { glitch, Rng } from './effects.js';
 
-export function createTerm(el, { onRun, onComplete, history, reduced = false, coarse: coarseOpt }) {
+export function createTerm(el, { onRun, onComplete, history, reduced = false, coarse: coarseOpt, canFocus = () => true }) {
   const out = document.createElement('div');
   const row = document.createElement('div');
   const ps = document.createElement('span');
@@ -111,7 +111,7 @@ export function createTerm(el, { onRun, onComplete, history, reduced = false, co
       busy--;
     }
     await submit(cmd);
-    if (enabled && !coarse) focus();
+    if (enabled && !coarse && canFocus()) focus(); // only if its window is the focused one
   }
 
   function focus() {

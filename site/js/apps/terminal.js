@@ -28,6 +28,7 @@ export function createTerminalApp(host, ctx, { autoLs = false, run = null, close
     history: shell.history,
     reduced: ctx.reduced,
     coarse: ctx.coarse,
+    canFocus: () => ctx.isFocused(),
   });
 
   async function onRun(line) {
@@ -71,8 +72,10 @@ export function createTerminalApp(host, ctx, { autoLs = false, run = null, close
 
   async function start() {
     term.setPrompt(shell.prompt());
-    term.print(shell.banner());
-    term.print([[]]);
+    if (!run) {
+      term.print(shell.banner());
+      term.print([[]]);
+    }
     term.setEnabled(true, { focus: ctx.isFocused() });
     if (autoLs) await term.typeAndRun('ls');
     if (run) {

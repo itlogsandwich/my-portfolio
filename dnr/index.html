@@ -7,10 +7,10 @@
   <link data-trunk rel="rust" data-bin="do-not-run" />
   <style>
     html, body { margin: 0; height: 100%; background: #050505; color: #c9c9c9; overflow: hidden; }
-    /* The dossier needs 64 columns; shrink the font on narrow screens instead of "TOO SMALL". */
+    /* The dossier needs 64×18 cells (+1 slack): shrink the font in small windows instead of "TOO SMALL". */
     body {
       font-family: "JetBrains Mono", "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-      font-size: min(16px, 2.3vw);
+      font-size: min(16px, 2.3vw, 4.2vh); /* ≥ 65 columns and ≥ 19 rows in any window */
     }
     #grid:focus { outline: none; }
     /* ratzilla renders each row as a <pre>: drop UA margins and the monospace font-size quirk. */
