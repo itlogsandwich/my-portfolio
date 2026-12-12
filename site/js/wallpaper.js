@@ -113,3 +113,37 @@ export function mountWallpaper(el, exposure, { reduced = false, coarse = false }
   exposure.onChange(show);
   show();
 }
+
+/** The bar's launcher button: a small eye that mirrors the wallpaper's stage (and glances at the pointer when perceived). */
+export function mountBarEye(button, exposure, { reduced = false, coarse = false } = {}) {
+  const W = 24;
+  const H = 14;
+  const mid = { x: W / 2, y: H / 2 };
+  const svg = node('svg', { viewBox: `0 0 ${W} ${H}`, width: '22', height: '13', 'aria-hidden': 'true', focusable: 'false' });
+  const id = `bar-eye-${Math.random().toString(36).slice(2, 8)}`;
+  const clipPath = node('path', {}, node('clipPath', { id }, node('defs', {}, svg)));
+  const iris = node('g', {}, node('g', { 'clip-path': `url(#${id})` }, svg));
+  node('circle', { cx: mid.x, cy: mid.y, r: '3.6', fill: 'none', stroke: '#e0262b', 'stroke-width': '1.2' }, iris);
+  node('rect', { x: mid.x - 2.4, y: mid.y - 0.8, width: '4.8', height: '1.6', fill: '#e0262b' }, iris);
+  const outline = node('path', { fill: 'none', stroke: '#e0262b', 'stroke-width': '1.4', 'stroke-linejoin': 'round' }, svg);
+  button.replaceChildren(svg);
+
+  const draw = () => {
+    const stage = exposure.stage();
+    const lift = 7 * OPENNESS[stage];
+    const d = `M1 ${mid.y} Q ${mid.x} ${mid.y - lift} ${W - 1} ${mid.y} Q ${mid.x} ${mid.y + lift} 1 ${mid.y} Z`;
+    clipPath.setAttribute('d', d);
+    outline.setAttribute('d', d);
+    svg.dataset.stage = String(stage);
+    if (stage < 4) iris.removeAttribute('transform');
+  };
+  document.addEventListener('pointermove', e => {
+    if (reduced || coarse || exposure.stage() < 4) return;
+    const r = button.getBoundingClientRect();
+    const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 300));
+    const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 300));
+    iris.setAttribute('transform', `translate(${(dx * 2.2).toFixed(2)} ${(dy * 1.2).toFixed(2)})`);
+  });
+  exposure.onChange(draw);
+  draw();
+}

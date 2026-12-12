@@ -229,7 +229,8 @@ a:hover, a:focus-visible { color: var(--red); }
 :where(.bar button) { all: unset; cursor: pointer; } /* :where keeps .ws/.launcher-btn styles winning */
 .bar button:focus-visible { outline: 1px dashed var(--red); outline-offset: 2px; }
 .bar-left { display: flex; align-items: center; gap: 4px; }
-.launcher-btn { padding: 0 8px; color: var(--red); font-weight: bold; }
+.launcher-btn { padding: 0 8px; color: var(--red); font-weight: bold; display: flex; align-items: center; }
+.launcher-btn svg { display: block; }
 .ws { width: 22px; text-align: center; border-radius: 4px; color: #3f3f46; }
 .ws.occupied { color: #9a9aa2; }
 .ws[aria-current="true"] { background: var(--red); color: #0a0a0a; font-weight: bold; }

@@ -8,7 +8,7 @@ import { createViewerApp } from './apps/viewer.js';
 import { createFilesApp } from './apps/files.js';
 import { launcherEntries } from './launcher.js';
 import { openLauncher } from './views/launcher.js';
-import { mountWallpaper } from './wallpaper.js';
+import { mountWallpaper, mountBarEye } from './wallpaper.js';
 
 const APPS = { terminal: createTerminalApp, viewer: createViewerApp, files: createFilesApp };
 const TOP = 48; // bar: 6 px margin + 30 px + 12 px gap
@@ -73,6 +73,7 @@ export function createDesktop(root, { content, reduced, coarse, exposure, onLogo
   root.append(wallpaper, layer, hint, bar);
   if (exposure) {
     mountWallpaper(wallpaper, exposure, { reduced, coarse });
+    mountBarEye(launcherBtn, exposure, { reduced, coarse });
     // fully perceived: the battery stops pretending
     const battery = () => { batterySaid.textContent = exposure.stage() === 4 ? 'PERCEIVED' : status; };
     exposure.onChange(battery);
