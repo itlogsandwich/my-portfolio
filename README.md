@@ -20,6 +20,7 @@ Only `site/` is ever served. `docs/`, `test/` and `dnr/` stay private to the rep
 ```sh
 npm test                                   # shell, filesystem, parser, effects, content, URLs
 cargo test --manifest-path dnr/Cargo.toml  # the dossier
+npm run e2e                                # browser checks in headless Firefox (FIREFOX=path to override)
 ```
 
 ## Edit the copy
