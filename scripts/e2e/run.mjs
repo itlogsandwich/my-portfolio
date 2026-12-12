@@ -5,7 +5,9 @@ import { createServer } from 'node:http';
 import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
 import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { launch, KEY, freePort } from './drive.mjs';
+import { launch, KEY, freePort, killAll } from './drive.mjs';
+
+const CHECK_TIMEOUT_MS = 5 * 60 * 1000; // a hung Firefox must fail the check, not stall the run
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SITE = join(ROOT, 'site');
@@ -45,13 +47,21 @@ for (const f of files) {
     if (cond) passed++; else failed++;
     console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`);
   };
+  let timer;
   try {
     const mod = await import(pathToFileURL(join(CHECKS, f)).href);
-    await mod.default({ base, launch, KEY, ok, shotDir: SHOTS });
+    await Promise.race([
+      mod.default({ base, launch, KEY, ok, shotDir: SHOTS }),
+      new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`timed out after ${CHECK_TIMEOUT_MS / 1000} s`)), CHECK_TIMEOUT_MS); }),
+    ]);
   } catch (e) {
     ok(false, `crashed: ${e.message}`);
+    killAll(); // a timed-out check never reaches its own b.close()
+  } finally {
+    clearTimeout(timer);
   }
 }
+killAll();
 server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

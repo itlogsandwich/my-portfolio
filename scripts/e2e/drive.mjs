@@ -14,6 +14,14 @@ export const KEY = {
   Right: '\uE014', Ctrl: '\uE009', Alt: '\uE00A', Shift: '\uE008', Backspace: '\uE003',
 };
 
+/** Every Firefox this process started, so the runner can kill them after a hang. */
+export const launched = new Set();
+
+export function killAll() {
+  for (const p of launched) { try { p.kill(); } catch { /* gone */ } }
+  launched.clear();
+}
+
 export function freePort() {
   return new Promise((res, rej) => {
     const s = createServer();
@@ -26,6 +34,8 @@ export async function launch({ width = 1100, height = 700 } = {}) {
   const port = await freePort();
   const profile = mkdtempSync(join(tmpdir(), 'ffp-'));
   const proc = spawn(FIREFOX, ['--headless', '--remote-debugging-port', String(port), '--profile', profile, '--no-remote'], { stdio: 'ignore' });
+  launched.add(proc);
+  proc.on('exit', () => launched.delete(proc));
   let ws;
   for (let i = 0; i < 100; i++) {
     try {
