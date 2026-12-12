@@ -120,6 +120,15 @@ fn injected_key(data: &JsValue) -> Option<KeyCode> {
     }
 }
 
+/// h/l switch tabs like ←/→ (the portfolio's vim motions); the copied app stays untouched.
+fn vim_keys(code: KeyCode) -> KeyCode {
+    match code {
+        KeyCode::Char('h') => KeyCode::Left,
+        KeyCode::Char('l') => KeyCode::Right,
+        other => other,
+    }
+}
+
 fn focus_grid() {
     let grid = web_sys::window()
         .and_then(|w| w.document())
@@ -138,7 +147,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut terminal = Terminal::new(MeasuredDom::new()?)?;
     terminal.on_key_event({
         let app = app.clone();
-        move |e| app.borrow_mut().on_key(e.code)
+        move |e| app.borrow_mut().on_key(vim_keys(e.code))
     })?;
 
     let window = web_sys::window().ok_or("no window")?;
@@ -146,7 +155,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let app = app.clone();
         move |e: web_sys::MessageEvent| {
             if let Some(code) = injected_key(&e.data()) {
-                app.borrow_mut().on_key(code);
+                app.borrow_mut().on_key(vim_keys(code));
                 focus_grid();
             }
         }
@@ -196,4 +205,21 @@ fn console_error_panic_hook_set() {
 
 fn js_err(e: JsValue) -> String {
     format!("{e:?}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn h_and_l_switch_tabs() {
+        let mut app = app::App::new(1);
+        for _ in 0..app::BOOT_TICKS {
+            app.on_tick();
+        }
+        app.on_key(vim_keys(KeyCode::Char('l')));
+        assert_eq!(app.tab, app::Tab::Notes);
+        app.on_key(vim_keys(KeyCode::Char('h')));
+        assert_eq!(app.tab, app::Tab::Profile);
+    }
 }

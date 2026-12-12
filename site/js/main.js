@@ -6,6 +6,7 @@ import { HOME } from './fs.js';
 import { openViewer } from './views/viewer.js';
 import { openLess } from './views/less.js';
 import { openVim } from './views/vim.js';
+import { openDnr } from './views/dnr.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = document.getElementById('term');
@@ -42,6 +43,13 @@ async function handleAction(action) {
     case 'vim':
       await inView(() => openVim(action.name, action.lines));
       break;
+    case 'dnr': {
+      term.print([[{ t: 'exec ./DO_NOT_RUN …', c: 'dim' }]]);
+      let ran = false;
+      await inView(async () => { ran = await openDnr(); });
+      if (!ran) term.print([[{ t: 'bash: ./DO_NOT_RUN: cannot execute binary file', c: 'red' }]]);
+      break;
+    }
     default:
       console.log('TODO', action);
   }
